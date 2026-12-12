@@ -8,7 +8,7 @@ class InicializacaoTest(unittest.TestCase):
     def test_ausentes(self):
         with tempfile.TemporaryDirectory() as pasta:
             faltam = pendencias(Path(pasta), lambda _: None)
-            self.assertEqual(len(faltam), 4 + len(NUCLEO) + len(MODULOS))
+            self.assertEqual(len(faltam), 5 + len(NUCLEO) + len(MODULOS))
             self.assertIn('scan3d/modelagem.py', faltam)
 
     def test_arquivos_presentes(self):

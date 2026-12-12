@@ -2,6 +2,14 @@
 
 Autor: Douglas Corrêa Cavasso. | 2026-12-12
 
+## Lote 04 — P0: proteção de sessões e servidor local (12/12/2026)
+
+Detectados no servidor recuperado: escritas concorrentes no mesmo sessao.json, sobrescrita de rodadas e ausência de validação de Host/Origin. Implementados Reservas, gravar_json e pedido_local. A interface recuperada foi adaptada no ZIP local: reserva exclusiva por sessão até finalizar a tarefa, numeração persistida antes da execução, resposta HTTP 409 para sessão ocupada, verificação de Host, Origin e Content-Type. Inicializador verifica o novo módulo.
+
+Resultado local: 14 testes unitários (5 novos + 9 regressões) aprovados, incluindo concorrência de 16 threads e preservação do JSON após falha de serialização. Seis verificações HTTP reais em loopback com motores substituídos por stubs: 200 ping legítimo, 403 Host externo, 403 texto simples, 403 origem externa, 200 JSON legítimo, 409 sessão ocupada. Não equivalem a teste real de reconstrução. A trava é por processo; não há recuperação automática de tarefa interrompida, fila persistente, auditoria completa de uploads ou homologação desktop.
+
+Publicação: módulo, testes, verificação do inicializador e histórico; servidor integrado permanece no ZIP de sobreposição, ainda ausente do Git. O acesso direto do ambiente de arquivos a github.com falhou por DNS. Nenhum motor original modificado.
+
 ## Lote 03: SCAN3D.rar — 12/12/2026
 
 746 entradas, 630 arquivos e 262.027.862 bytes descompactados: 584 em MATERIAL_BASE (583 arquivos de seis repositórios externos e um índice), 40 em PARA_IMPRESSORA (29 G-code, seis 3MF, cinco STL) e seis arquivos de documentação, inicializador e backups. MOTORES contém apenas diretórios vazios. Os três RAR não contêm o pacote próprio scan3d/.
