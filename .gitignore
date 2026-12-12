@@ -22,3 +22,5 @@ dist/
 *.sqlite-shm
 *.sqlite3-wal
 *.sqlite3-shm
+# Resultados históricos e novos relatórios gerados pela bancada
+testes/resultados/

@@ -2,6 +2,16 @@
 
 Autor: Douglas Corrêa Cavasso. | 2026-12-12
 
+## Lote 09 — consolidação da interface, fontes e limpeza (12/12/2026)
+
+**Fonte oficial: este repositório.** Publicados 39 arquivos recuperados de app/, ferramentas/ e testes/, incluindo servidor com fila, sessões e cache de características, interface original completa, Three.js offline e sua licença, ferramentas de calibração e testes. Comparação dos 39 hashes de blobs com o pacote local: 39/39 iguais. Commits f1989cd e 1bfacfc. O núcleo canônico scan3d/ e módulos de qualidade já estavam publicados; não se introduziram novas cópias de motores.
+
+Reexecutados localmente 26 testes da sobreposição original lote06: 26 aprovados em 1,626 s, incluindo RootSIFT sobre imagens sintéticas e servidor HTTP com motores simulados. Não foi executado um checkout completo com os motores reais, Blender, GPU ou instaladores. A publicação da interface resolve a divisão dos fontes; não significa homologação final. A página index.html de apresentação na raiz ainda não existe.
+
+O texto do diagnóstico foi integrado no lote 08. Os registros legados de estado, contratos, manual, referências e log de testes também foram preservados como seções deste documento, com identificadores locais de usuário generalizados. Os 20 arquivos gerados de testes/resultados/ (G-code, relatórios JSON/MD e perfil histórico) não foram republicados: são resultados históricos dos RAR originais, não fontes do programa. Os scripts que geram resultados permanecem versionados; a reprodução do comparativo histórico depende de modelos, perfil e ferramentas externos. Dados, vídeos e modelos privados continuam fora do Git público.
+
+A biblioteca do ChatGPT não é repositório de desenvolvimento. O procedimento é consultar o Git, trabalhar temporariamente, testar, publicar, conferir hashes e retirar cópias temporárias da biblioteca. Nenhum ZIP intermediário será publicado como fonte paralela.
+
 ## Lote 08 — migração documental e limpeza da biblioteca (12/12/2026)
 
 O diagnóstico técnico de 14 páginas foi incorporado integralmente em texto ao fim deste documento, incluindo as 13 áreas, critérios, métricas históricas, tabelas e roadmap. A diagramação Word não é parte do código. O plano é um registro histórico do estado no commit b5b959e; consultar os lotes posteriores para o andamento atual. A interface e ferramentas do pacote complementar ainda não estão totalmente publicadas. Não houve teste funcional nesta rodada de consolidação.
@@ -623,3 +633,409 @@ reextraídos nesta revisão; os vídeos de ideias ainda não foram enviados. A r
 de todos os 20 motores, nem pesquisa comparativa externa atualizada; as propostas de novos algoritmos
 são recomendações de engenharia a validar.
 ```
+
+
+## Registros legados preservados — consulta histórica
+
+Os textos a seguir descrevem versões antigas e não são instruções atuais de instalação. As referências a caminhos locais são históricas. O estado corrente e as ações mais recentes estão no início deste documento.
+
+### ESTADO.md — registro legado
+
+# SCAN3D — visão, rastreio e modelagem 3D (17/11/2026)
+
+*Escrito pelo Claude. É infraestrutura minha, não aprendizado do Nerael. Todos os números abaixo foram medidos **fora do Nerael** (scripts do próprio SCAN3D), quase todos com **gabarito sintético** (forma verdadeira conhecida).*
+
+## O que o doug pediu
+Quatro habilidades de visão — rastreio de objeto, contorno, rastreio geométrico (linhas da estrutura em 3D) e reprodução 3D a partir de um ou mais ângulos, espelhando os lados — mais um motor de modelagem 3D especializado (Blender por dentro, formatos de CAD como DXF, nível mínimo do Paint 3D), juntos para escanear um robô inteiro por vídeo e simular. Servir OTA, Ocrota e ROBOFICINA. Depois (05:08) a análise com PRISMA/METRIA/GEOMETRA/MECANIKA/NEXO e a etiqueta observado/inferido/desconhecido.
+
+## Onde está
+| O quê | Caminho |
+|---|---|
+| Programa (pacote Python) | `E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\PROGRAMA\scan3d\` |
+| Como chamar (para ROBOFICINA, OTA, Ocrota) | `E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\INTERFACE.md` |
+| Estado e o que falta | `...\34 - SCAN3D...\ESTADO.md` |
+| Testes | `...\PROGRAMA\testes\bateria_ataques.py`, `estresse_200.py` |
+| Laço de críticos | `...\PROGRAMA\ferramentas\laco_scan3d.py` + ficha `FORJA\EXECUTOR_SEM_CLAUDE\FILA\scan3d_laco_criticos.json` |
+| Réplicas na galeria do aval do CIS | `E:\CIS_TESTE_DESAFIOS\saidas\_robos3d\` (itens 453 a 459 da tela `saidas\_aval\index.html`) |
+| Grafo de aprendizado (contrato GEP V1) | `E:\NERAEL_GEP\scan3d.gep.sqlite` |
+| Python | `.venv` do ARCH-NEURAL (numpy, OpenCV 5, scipy, scikit-image). **Nada foi instalado nem baixado.** |
+
+## O que foi feito (e como cada parte reaproveita o que já existia)
+| Parte | O que faz | Reaproveita |
+|---|---|---|
+| `modelagem.py` (motor 3D) | Formas (esfera, caixa com canto redondo, cilindro, cápsula, toro, cone, torno), extrudar desenho PNG ou DXF, **inflar** (o "3D doodle" do Paint 3D), juntar/cortar/interseção/juntar suave, **oco com parede**, espelhar, receita JSON. Malha **sempre fechada**. Exporta STL, OBJ (cor + grupos), PLY, **DXF R12** (3DFACE e contornos 2D), e lê STL e DXF 2D (LINE, LWPOLYLINE, POLYLINE, CIRCLE, ARC). | scikit-image (cubos marchantes) |
+| `contorno.py` | Separa o objeto do fundo, contorno em nós (sem virar casca convexa), camadas de cor (casca, tela, olhos). Fundo limpo: sozinho. Fundo bagunçado: com caixa ou clique. Vão grande (entre as pernas, alça) fica aberto. | máscara do CIS (`separar.mascara`) + GrabCut do OpenCV |
+| `rastreio.py` | Segue o objeto no vídeo quadro a quadro (fluxo óptico + modelo + busca na imagem toda quando perde), mapa de calor do movimento. Lê um quadro por vez (nunca o vídeo todo na memória). | ideia do OTA (`verdades.achar_movimento`) |
+| `linhas.py` | Retas (LSD), **pontos de fuga** e foco da câmera, **elipses** (rodas, olhos, arco do fone) com inclinação, **eixo de simetria**, quinas da malha em DXF. | OpenCV |
+| `reconstrucao.py` | 3D de 1 ou mais fotos: escultura por silhuetas + **vistas espelhadas** (simetria) + inflar quando só há um ângulo; ajusta escala/centro/ângulo de cada foto; cor por ponto; **evidência** (observado / inferido pelo espelho / desconhecido); **medidas com incerteza**. | — |
+| `escanear.py` | Vídeo girando → malha: rastreia, recorta, acha a volta (aparência + silhueta, para meia volta não enganar em robô simétrico), acha a frente (silhueta mais simétrica), reconstrói, camadas, quinas em DXF, `contrato_geometria.json`. | todas as peças acima |
+| `ficha.py` | Formato combinado com a ROBOFICINA: ficha JSON de peças → peças nomeadas (GLB, OBJ, STL fechado ou oco, visor.json) + **nota de fidelidade por vista** contra a foto. | motor acima |
+| `blender.py` | **Blender 2.93 por dentro**, sem janela: remesh, suavizar, reduzir, espessura, conferência de impressão (arestas soltas e buracos, como a caixa 3D Print), exportar STL/OBJ/GLB/FBX/PLY/DXF, desenhar com o Cycles (placa de vídeo se houver, senão o processador). A cor volta depois do remesh. | Blender portátil do D: |
+| `galeria.py` | Publica cada réplica no aval do CIS: foto à esquerda, visor 3D que gira à direita, botões Cor / Evidência / Malha e vistas. | tela de aval do CIS (`aval_cis.montar` lê as pastas `_robos3d`) |
+| `aprendizado.py` | Episódios, nós e variáveis no grafo GEP; o aval do doug na galeria vira `douglas_feedback`. | `FORJA\CONTRATO_GRAFO_PROGRAMAS\gep.py` |
+| `laco_scan3d.py` | 21 críticos julgam a reconstrução de 5 robôs de gabarito; o laço refaz e só guarda o que sobe; roda pelo executor. | motor de críticos do VID&A (`nucleo\criticos.py`, `nucleo\laco.py`), calibrado |
+
+## Números (fora do Nerael)
+- **Bateria de ataques: 67 de 67** (arquivo vazio, PNG quebrado, vídeo de lixo, CON, nome com ../, resolução de 10 bilhões, NaN, STL/DXF/GLB quebrados, ficha com 201 peças...). `bateria_ataques.json`.
+- **Estresse com gabarito: 183 de 200** (`estresse_200.json`/`.log`; a 1ª rodada deu 176 e está em `estresse_200_rodada1.*`):
+  - modelagem 20/20 (malha fechada, STL de ida e volta idêntico);
+  - reconstrução de fotos 49/50 (1, 2, 3 ou 5 fotos; ângulo com erro de ±6°);
+  - rastreio 38/40 (falham 2 com fundo de textura + ruído/oclusão);
+  - geometria 28/30 (foco da câmera com erro de 17% num caso; uma elipse não achada);
+  - contorno 35/40 (BMO verde-água em fundo de textura e o WALL-E de arame);
+  - **escanear por vídeo 13/20** (era 6/20 antes de hoje): volta inteira em geral bem; arco de só 100° deixa a profundidade solta (as costas não aparecem) e 1 caso quebrou ("as fotos não concordam").
+- Rastreio em vídeo de teste com oclusão: erro médio 2,9 px, máximo 7,1 px, 12 ms por quadro.
+- Escaneamento do EMO de gabarito girando 360°: 154 × 128 × 66 mm contra 160 × 128 × 69 reais, fidelidade 91,8%, 82% da superfície observada.
+- Laço de críticos: 1ª nota 0,57 (piores: profundidade ~20%, superfície com degraus, quinas a mais).
+- Blender: remesh + suavizar + reduzir + 2 renders em 10,5 s na placa (CUDA); malha final sem buraco nem aresta solta.
+
+## Réplicas das fotos reais (galeria do aval, itens 453 a 459)
+Feitas com 1 foto cada (ângulo e altura estimados por mim, escrito em cada item): EMO no skate, EMO do TikTok, Eilik branco, Eilik DQ laranja, BMO (vídeo 7, com caixa), Loona (vídeo 5, com caixa), mais o escaneamento do EMO de gabarito girando. Com 1 foto: 35-44% da superfície observada, o resto inferido pelo espelho ou desconhecido; larguras batem com as fichas (EMO 99 mm x 95 real; Eilik 107 x 108), profundidades não (chute). O doug avalia na tela do aval (veredito, etiquetas, caixas) e isso volta para o grafo.
+
+## O que ainda NÃO está como o doug quer (honesto)
+1. **Uma foto só não dá 100%.** A profundidade vem do "inflar" e sai marcada como desconhecida (vermelho no modo Evidência). Para chegar perto de 100% precisa de vídeo girando ou fotos de vários lados — exatamente o que o `escanear` faz, mas **os vídeos originais dos robôs foram apagados** depois da ROBOFICINA de 16/11 (só ficaram 1.791 quadros soltos). Com os vídeos de volta (Baixador V6) dá para escanear os robôs de verdade.
+2. **Câmera em perspectiva**: a reconstrução usa câmera "fraca" (sem perspectiva). Foto de perto (celular a 20 cm) deforma. Os pontos de fuga já medem o foco, mas ainda não entram na reconstrução.
+3. **Fundo bagunçado** precisa de caixa ou clique no primeiro quadro; o mini WALL-E de arame na mão ainda recorta mal.
+4. **GEOMETRA (CAD paramétrico)**: o motor é de malha/campo de distância, não de sólidos paramétricos com cotas e restrições (FreeCAD/OpenCASCADE não estão no PC; instalar precisa do aval do doug).
+5. **Interior**: a câmera não vê dentro; o contrato marca o interior como desconhecido.
+6. **Tela tipo Paint 3D com janela**: não foi feita; hoje é biblioteca + linha de comando + visor na galeria. A ROBOFICINA chama o motor pela ficha.
+7. O laço de críticos está na fila do executor, mas o executor roda um trabalho pesado por vez e está com o Orfeu (lote 1121 de 2457); o laço começa quando a vaga abrir.
+8. O servidor do CIS teste aberto na porta 8797 é antigo e não tem a rota do aval; num servidor novo da mesma pasta a tela mostra os itens 3D (testei na 8796 e fechei).
+
+
+## Continuação 18/11 (madrugada)
+- **Janela tipo Paint 3D** (atalho **SCAN3D** na Área de Trabalho, ou `INICIAR_SCAN3D.bat`; porta 8841): abas Modelar (formas, desenho que vira 3D por inflar ou extrudar, juntar/cortar, oco, espelho), Foto → 3D (caixa ou clique, segunda foto opcional, modo Evidência), Vídeo → 3D (vídeo ou pasta de quadros, com progresso) e Linhas e eixos. Tudo baixa STL/OBJ/PLY/DXF. Testada no navegador; ataques contra o servidor da janela: **20 de 20**.
+- **Escanear por vídeo**: achei a causa principal das falhas — o rastreio lia o giro como "encolher" e o recorte cortava o robô. Corrigido (caixa do recorte com o tamanho do 1º quadro e folga; recortes com altura fora do normal descartados). BMO de teste girando: 111 × 122 × 59 mm contra 114 × 124 × 54 reais (antes quebrava).
+- Estresse de novo: **183 de 200** (escanear 13/20: agora os de volta inteira erram só a profundidade em 19–36%, antes erravam a largura também; os de arco de 100° continuam com profundidade solta).
+- **Perspectiva da câmera**: entrou como opção (`foco_px` ou `campo_de_visao` nas fotos). No teste com câmera perto não melhorou de forma geral (BMO 88,1→86,0; Eilik 86,4→87,7; EMO 77,6→76,3), então fica **desligada por padrão**.
+- **Fechar as costas** quando o vídeo só mostra a frente: melhora a profundidade mas baixa a silhueta em ângulos novos (Loona 83,5→74,5): **desligado por padrão** (opção `fechar_costas=True`). Regra "só fica o que sobe".
+- **Continua sozinho pelo executor** (retoma depois de reiniciar): `scan3d_laco_criticos` (21 críticos, prioridade 5), `scan3d_aprender_aval` (aval do doug → grafo, de hora em hora), `scan3d_estresse_200_18nov` (assumido).
+
+## Contexto e histórico (22/11/2026)
+
+*Escrito pelo Claude em 22/11/2026 (pedido do doug: cada trabalho na pasta do seu projeto, com contexto e histórico nela). Infraestrutura minha, não aprendizado do Nerael.*
+
+- **Item da lista de domingo:** fora da lista
+- **Estado em 21/11 (levantamento):** existe. 17/11 (17NOV_scan3d_visao_modelagem).
+- **Programa:** `E:\PROJETOS\SCAN3D\PROGRAMA`
+- **Trabalhos do executor ligados a este projeto:** `scan3d_aprender_aval` (esperando), `scan3d_estresse_200_18nov` (esperando), `scan3d_laco_criticos` (esperando)
+- **Relatórios:** `%USERPROFILE%\Downloads\RELATORIOS_SAIDA_CLAUDE_[identificador local]` (pastas com a data e o nome do projeto).
+
+### Histórico (mais novo em cima)
+- 07/12 (item 8 do doug): **revisão sem erro** (ataques_impressora 59/59, ataques_janela 20/20, bateria_ataques 67/67, console limpo em todas as abas); doug dá o SCAN3D como completo se não houver erro. **Design novo**: `app\web\tema.css` (tema escuro igual ao da Impressora 3D, abas numa linha, laranja só nas ações, balões escuros; para voltar ao claro, tirar a linha <link> do index.html) e fundos das cenas 3D escuros (app.js, preparar.js, puxar.js, modelar.js; backups .antes_design_07dez). Teste do BMO: textura_48 continua 26,5% (teto da silhueta 43%); a ROBOFICINA (modelo aberto) segue melhor. A Impressora 3D NÃO é mais o SCAN3D: virou programa próprio em `E:\PROJETOS\Impressora 3D` (porta 8862), usando o mesmo fatiador.py. Peças 'tri' que as baterias deixavam no Modelar foram apagadas.
+- 07/12: doug confirmou o nome **TwoTrees BLU-3 V2 i3** (i3 = estrutura estilo Prusa i3; não muda o fatiamento) e a extrusora DIRETO NO BICO (retração 1,5 mm @35 fica o padrão); nome atualizado nas telas. **Pontes** no fatiador: miolo sólido sobre o vazio ganha linhas na direção que apoia nas duas pontas (entra 2 linhas no pilar), fio redondo 0,95 × bico 0,4, 25 mm/s; peça de ponte 0% -> 100% das linhas ancoradas (igual ao PrusaSlicer), nada piorou, ataques 59/59. Régua nova no teste de inversão: ponte_ancorada_pct. Backup `fatiador.py.antes_pontes_07dez`. Página em Feedbacks pasta 21 (4 itens). Falta: preenchimento ancorado nas paredes e imprimir de verdade.
+- 06/12 noite: **impressora do doug = TwoTrees BLU-3 V2** (achada em `D:\PROGRAMAS\MY_AI\08_HARDWARE_MAQUINAS_E_INTEGRACOES\TwoTrees BLU-3 V2`: manual, perfil do PrusaSlicer, driver CH340, firmware Marlin, peças de teste). "Preparar e imprimir" ganhou o seletor de impressora (BLU-3 Direct é o padrão, Bowden e genérica) com mesa 235x235x280, PLA 205/60, retração 1,5 mm, salto em Z, 1ª camada devagar, parede de fora mais devagar, começo e fim do G-code dela com purga; e o bloco "Acabamento das paredes" (costura alinhada atrás e preencher vãos). **Teste de inversão** `PROGRAMA\testes\teste_inversao_gcode.py` (G-code -> camadas -> compara com o corte da peça, e o nosso fatiador contra o PrusaSlicer 2.9.5 com o perfil dela nas 8 peças de teste): achou e corrigiu 4 coisas no fatiador: furo tapado em peça vazada (anel saía maciço), camada vazia quando o corte caía num vértice, linhas afastadas demais (fresta entre paredes e no sólido) e parede fina sem plástico (preencher vãos: casca coberta 81% -> 94%, PrusaSlicer 95%). Contorno bate 99,98–100% em 7 peças (paredes finas 91,7%, igual ao PrusaSlicer: limite do método). Resultado em `PROGRAMA\testes\resultados\inversao_blu3_direct.md`. Ataques 59/59. Backups `.antes_blu3_06dez`, `.antes_espacamento_06dez`, `.antes_vaos_06dez`, `index.html.antes_costura_06dez`. Falta: pontes com fluxo próprio, preenchimento ancorado e conferir na impressora real (o doug confirma o modelo em casa).
+- 02–06/12: **o SCAN3D é principalmente ESCANEAR** (pedido do doug de 02/12: fotos e/ou vídeo → objeto 3D para imprimir; cada foto a mais melhora; medidas reais ou chutadas dão a escala). Feito (Claude, fora do Nerael): aba 📷 Escanear (principal, /api/escanear, sessão que acumula fotos/vídeos e refaz), fotogrametria própria scan3d\fotogrametria.py (câmeras de cada foto + escultura em perspectiva), scan3d\retificar.py (faces retas voltam retas), aba 🖐️ Puxar (fácil) estilo XODÓ (app\web\puxar.js). Teste ponta a ponta pelo servidor 06/12: 32 fotos do robô de gabarito → 108 × 56,8 × 38,3 mm em 127 s, STL baixa. Laço professor/aluno do BMO (ferramentas\gabarito_professor_blender.py + ferramentas\laco_professor_aluno.py; ficha do executor scan3d_laco_professor_aluno): BMO por fotos 22,3 → 26,5% da superfície dentro de 1,9 mm (tela vazada corrigida com FECHAR_BURACOS; retificar aceito); o TETO só com silhueta é 43% (tela funda, fendas) — passar disso precisa nuvem densa (COLMAP, download bloqueado; comando em PESQUISA_PROFUNDA_DOMINGO\34C); robô de gabarito 81,3% contra teto 83%. Cavar pelos raios (RAIOS_LIVRES) piorou o BMO e ficou desligado. Vídeo do BMO liso quebrava (rastreio se perde em objeto sem textura): escanear.py ganhou 'fundo liso' (recorte direto por quadro quando não há caixa) → 16,5% (teto 56%); robôs sintéticos iguais (fidelidade média 82,0 → 82,2). Impressora 'Blue V3': modelo não confirmado; nada baixado.
+- 01/12 noite: **SCAN3D vira o programa da Impressora 3D** (pedido do doug). Abas novas: "Modelar (estilo Blender)" (Blender 2.93 sem janela como servidor: PROGRAMA\scan3d\blender_servidor.py + blender_vivo.py, porta 8842; seleção vértice/aresta/face, G/R/S com eixo e número, proporcional, extrudar, inset, chanfro, corte em laço, subdividir, cortar com plano, espelhar, spin, ponte, preencher, mesclar, apagar/dissolver, suavizar, duplicar, separar, juntar, normais, triangular, 20 modificadores, seguir traçado, peças e camadas, desfazer 40 passos, Home enquadra) e "Preparar e imprimir" (fatiador próprio PROGRAMA\scan3d\fatiador.py: mesa, cortar/separar/deitar/escala, camadas, paredes, 6 padrões de preenchimento, suportes por ângulo, saia/aba, G-code Marlin e 3MF em PARA_IMPRESSORA, prévia por camada). Tour de balões (web\tour.js) em todas as abas + MANUAL_SCAN3D.md e /manual.html. Bateria testes\ataques_impressora.py: 59/59 (corrigidos: limites contra travar o Blender, STL falso, nome com código, peça inexistente, importar sobrescrevendo). Prints em RELATORIOS...\17NOV_scan3d_visao_modelagem\prints_01dez; seção com prints no documento de domingo (backup E:\BACKUPS_CLAUDE\LISTA_DOMINGO_antes_scan3d_impressora_01dez.docx); pesquisa PESQUISA_PROFUNDA_DOMINGO\22B_MODELAGEM_3D_PARA_IMPRESSAO.md; atalho em Feedbacks\08 e E:\PROJETOS\Impressora 3D\ABRIR_IMPRESSORA_3D.bat.
+- 01/12: Eilik escaneado de vídeo REAL de propaganda (OC88l-6MDPs, 1:27 frente e 1:28,5 costas, fundo liso): bate 97% com as duas fotos; 112 × 141 × 103 mm contra a ficha 108 × 133 × 105; 83% da superfície observada (os lados não aparecem; profundidade da ficha). Publicado na tela de aval do CIS (item 461, grupo SCAN3D). Achados para os próximos: AIBI girando em fundo escuro (OC88l 2:36–2:43, câmera gira e a cabeça mexe) e Eilik em fundo azul (mA1WEE6UalI 6:46).
+- 30/11 noite: primeiro teste com os vídeos REAIS. EMO (vídeo tCXj2kBvvYI, 8:04–8:30, ele virando na mesa): melhor resultado com 3 quadros = 82 × 115 × 70 mm (real 95 × 118 × 67), mas o modelo sai partido (cabeça solta das pernas): o EMO mexe as pernas entre um quadro e outro e a câmera é de mão; o escaneamento supõe objeto rígido e câmera parada. BMO (vídeo l5ggH-YhuAw, cena do Blender 3:52–4:22): a câmera do Blender gira solta e o modelo muda (peças abrindo); o recorte pegou a barra do programa num quadro; inutilizável. Arquivos em PROGRAMA\SAIDA\reais. Reprovado no meu critério; não publiquei no aval. Caminho: vídeo de mesa giratória (robô parado, câmera parada) ou estimar a posição da câmera (tipo COLMAP, instalar só com aval).
+- 30/11: doug autorizou e os 10 vídeos dos robôs foram baixados (yt-dlp do Baixador V6, Full HD, 1,4 GB) em E:\PROJETOS\SCAN3D\VIDEOS_ROBOS (somente leitura; LEIA-ME.md + LINKS.txt). Folhas de quadros sendo feitas em VIDEOS_ROBOS\_folhas para achar os trechos em que o robô gira. Próximo: escanear EMO (tCXj2kBvvYI) e BMO (l5ggH-YhuAw) de verdade.
+- 25/11 noite: contorno em fundo de textura: a falha era a TELA clara do BMO encostada na borda (não as pernas); 'fechar dentes' ligado (20 fotos de textura 98,1% -> 98,8%; estresse de contorno igual 38/40); 'segunda opinião sem caixa' desligada (baixou). Rastreio: teste novo mais duro (testes\teste_rastreio_textura_duro.py, textura + ruído/oclusão) = 19/40; borrão (15), segurar na oclusão (18) e limiar 0,5 (19) não subiram e ficaram desligados. Ataques 67/67; teste antigo 2,9 px.
+- 25/11: retomada (Claude). Testadas e DESLIGADAS por baixar a banca de críticos: escultura por campo contínuo (0,59→0,54) e escala pela caixa envolvente (0,59→0,47); ambas no espaço do laço. Ataques 67/67. Autoavaliação em Downloads\Feedbacks\08 (FEEDBACK DO CLAUDE - SCAN3D (25.11).md) + 4 atalhos. Seção própria do SCAN3D acrescentada no documento de domingo (backup E:\BACKUPS_CLAUDE\LISTA_DOMINGO_antes_scan3d_25nov.docx).
+- 22/11: caminhos das fichas do executor atualizados para `E:\PROJETOS\...` depois da reorganização do E: de 21/11.
+- 21/11: levantamento da lista de domingo (`21NOV_levantamento_lista_domingo\HISTORICO_DESTA_CONVERSA.md`).
+
+Quem mexer neste projeto: acrescente uma linha no histórico acima (data + o que fez + onde ficou).
+
+### INTERFACE.md — registro legado
+
+# SCAN3D — interface para outros programas (ROBOFICINA, OTA, Ocrota)
+
+*Escrito pelo Claude em 17/11/2026. Infraestrutura (não é aprendizado do Nerael).*
+
+Python: `%USERPROFILE%\Downloads\ARCH-NEURAL 3D-MNLS v3\.venv\Scripts\python.exe` (já tem numpy, OpenCV 5, scipy, scikit-image; nada novo instalado).
+
+```python
+import sys
+sys.path.insert(0, r"E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\PROGRAMA")
+import scan3d
+from scan3d import modelagem as M
+```
+
+## Motor de modelagem (pronto)
+Unidades em **mm**. Eixos: X direita, **Y para cima**, Z para a frente (quem olha o robô de frente). Mesma convenção do three.js.
+
+```python
+receita = {"nome": "emo_cabeca", "passos": [
+  {"forma": "caixa", "centro": [0, 60, 0], "tamanho": [95, 80, 67], "raio_canto": 12},          # op padrão = juntar
+  {"forma": "toro", "centro": [0, 95, 0], "raio_maior": 45, "raio_menor": 5, "rot": [90, 0, 0]}, # arco do fone
+  {"forma": "caixa", "centro": [0, 60, 33], "tamanho": [70, 45, 4], "raio_canto": 6, "op": "cortar"}, # vão da tela
+  {"forma": "inflar", "png": "silhueta.png", "largura": 90, "profundidade": 40, "centro": [0,0,0], "perfil": 0.5},
+  {"forma": "extrudar", "dxf": "perfil.dxf", "largura": 60, "profundidade": 5, "plano": "frente"},
+  {"oco": 2.0},              # deixa oco com parede de 2 mm (para imprimir)
+  {"espelhar": "x"}          # força simetria esquerda/direita
+]}
+malha, grade = M.construir(receita, res=160)   # res até 256; ~1-3 s em 128-160
+print(malha.resumo())                          # vertices, triangulos, area, volume, tamanho_mm, fechada (True = imprime)
+M.exportar_tudo(malha, r"E:\pasta", "emo_cabeca")   # .stl .obj (cor por vértice + grupos) .ply .dxf (3DFACE R12) .visor.json
+```
+
+- Formas: `esfera` (raio, escala), `caixa` (tamanho, raio_canto), `cilindro` (raio, altura, raio_canto; em pé no Y, `rot` para deitar), `capsula` (a, b, raio), `toro` (raio_maior, raio_menor), `cone` (raio_base, raio_topo, altura), `torno` (perfil [[raio, altura], ...] girado no Y), `extrudar` e `inflar` (de `png` preto-no-branco ou com transparência, `dxf` 2D, ou `mascara` numpy).
+- Operações: `juntar` (padrão), `cortar`, `intersecao`, `juntar_suave` (+ `suave` em mm). Todas as formas aceitam `rot` [rx, ry, rz] em graus.
+- Malha sempre fechada (campo de distância + cubos marchantes): `malha.fechada()`.
+- Ler: `M.ler_stl(caminho)`, `M.ler_dxf_2d(caminho)` (LINE, LWPOLYLINE, POLYLINE, CIRCLE, ARC), `M.salvar_dxf_2d(caminho, poligonos)`.
+- `*.visor.json`: posicoes (float32 base64), indices (uint32 base64), cores (uint8), rotulos (uint16) → `BufferGeometry` no three.js.
+
+## Visão
+- `scan3d.contorno.segmentar(img, caixa=[x,y,w,h], ponto=(x,y))` → `mascara`, `contorno`, `nos`, `caixa`, `confianca`, `camadas` (grupos de cor: casca, tela, olhos...). Fundo limpo: sozinho. Fundo bagunçado: precisa de caixa ou clique.
+- `scan3d.rastreio.rastrear(video_ou_pasta_ou_lista, caixa=[x,y,w,h], com_mascara_a_cada=N)` → por quadro: caixa, centro, escala, angulo, confianca, perdido. `mapa_calor(video)` = onde mexe.
+- `scan3d.linhas.segmentos(img)`, `pontos_de_fuga(img)` (3 eixos + foco), `elipses(img, mascara)` (rodas, olhos, arco do fone; com inclinação), `eixo_de_simetria(mascara)`, `quinas(malha)` + `salvar_dxf_linhas`.
+
+
+## Ficha do robô → peças + fidelidade (combinado com a ROBOFICINA, 17/11)
+CLI:
+```
+"%USERPROFILE%\Downloads\ARCH-NEURAL 3D-MNLS v3\.venv\Scripts\python.exe" -X utf8 -m scan3d.ficha <ficha.json> <pasta_saida> [--res 128] [--buscar-angulo 10]
+```
+(rodar com a pasta de trabalho em `...\34 - SCAN3D...\PROGRAMA`). Em Python: `scan3d.ficha.processar(ficha_ou_caminho, pasta_saida, res_padrao=128)` devolve o resumo.
+
+Formato da ficha (exemplo pronto: `PROGRAMA\testes\fichas\emo_teste.json`):
+```json
+{"robo": "emo", "nome": "EMO Go Home",
+ "pecas": [{"nome": "cabeca", "camada": "casca", "cor": "#2b2d33", "pai": "corpo",
+            "junta": {"tipo": "giro", "eixo": [0,1,0], "origem": [0,55,0], "min": -90, "max": 90},
+            "passos": [ ...receita do motor... ], "imprimir": {"oco": 1.6}, "res": 160}],
+ "vistas": [{"nome": "frente", "imagem": "E:/.../q_0111.jpg", "yaw": 0, "pitch": 8, "caixa": [x,y,w,h], "ponto": [x,y], "buscar_angulo": 10}]}
+```
+- `imprimir`: `{"oco": mm}` = STL oco com parede; `true` = maciço; `false` = sem STL. `junta`, `pai`, `camada` são repassados (GLB `extras` e visor.json).
+- yaw: 0 = de frente; 90 = câmera do lado +X (à direita de quem olha de frente). pitch positivo = câmera mais alta.
+- Saída: `<peca>.obj/.stl/.visor.json`, `<robo>.glb` (um nó por peça, com nome, cor e extras), `<robo>_montado.obj/.stl`,
+  `preview_*.png` (4 ângulos), `vista_<nome>_sobreposicao.png` (foto | verde = faltou na réplica, vermelho = sobrou),
+  `vista_<nome>_replica.png`, `fidelidade.json` (nota_pct = IoU da silhueta, distancia_contorno_pct, faltou/sobrou, yaw/pitch achados), `resumo.json`.
+- Tempo: ficha de teste com 6 peças em res 112 = 19 s.
+
+
+## Reconstrução de 1 ou mais fotos (com espelho) — pronto
+```python
+from scan3d import reconstrucao as RC
+malha, rel, recortes = RC.de_fotos([{"imagem": "frente.png", "yaw": 0, "pitch": 10},
+                                    {"imagem": "lado.png", "yaw": 90, "pitch": 10, "yaw_aproximado": True}], altura_mm=118, res=128)
+# ou com máscaras prontas: RC.reconstruir([RC.Vista(mascara, imagem, yaw, pitch)], altura_mm, res)
+rel["evidencia"]   # % da superfície observado / inferido (espelho) / desconhecido
+rel["medidas"]     # largura e profundidade com incerteza (mm); altura = escala informada
+RC.malha_evidencia(malha)   # cópia pintada: verde observado, laranja inferido, vermelho desconhecido
+```
+Com 1 foto a profundidade é "inflada" (chute marcado como desconhecido). Com foto de frente + lado, ou vídeo girando, a forma fecha.
+
+## Escanear por vídeo — pronto
+```
+python -X utf8 -m scan3d.escanear <video.mp4|pasta_de_quadros> <saida> --altura-mm 118 --caixa x,y,w,h [--volta-graus 360] [--chaves 14] [--res 128]
+```
+Rastreia, recorta, acha a volta (aparência + silhueta), acha a frente (silhueta mais simétrica), reconstrói com espelho, separa camadas de cor,
+exporta STL/OBJ/PLY/DXF/visor.json + `escaneado_quinas.dxf` + `contrato_geometria.json` (medidas, incerteza, evidência, quadros usados, sha256).
+
+## Blender 2.93 por dentro — pronto
+```python
+from scan3d import blender as B
+r = B.rodar("modelo.ply", pasta, "nome", [{"tipo":"remesh","voxel_mm":1.2},{"tipo":"suavizar","voltas":8},{"tipo":"reduzir","fracao":0.4},{"tipo":"espessura","mm":2}],
+            exportar=["stl","glb","fbx","dxf"], render_yaws=[0,40,90])
+r["impressao"]  # arestas não-manifold, buracos, volume, imprime True/False (como a caixa 3D Print)
+```
+Cycles na placa de vídeo (CUDA) se houver, senão no processador (`SCAN3D_GPU=0` força o processador). A cor volta depois do remesh.
+
+## Galeria de aval do CIS
+`scan3d.galeria.publicar(id, titulo, foto, malha, frases, {rótulo: arquivo}, malha_evidencia)` cria `E:\CIS_TESTE_DESAFIOS\saidas\_robos3d\<id>\`
+e põe o item na lista do aval (o `aval_cis.montar` também lê essas pastas). O aval do doug volta para o grafo com `scan3d.aprendizado.aprender_do_aval()`.
+
+## Laço de críticos (motor do VID&A)
+`PROGRAMAerramentas\laco_scan3d.py --ciclos N`: 21 críticos, 5 robôs de gabarito; ficha `FORJA\EXECUTOR_SEM_CLAUDE\FILA\scan3d_laco_criticos.json`.
+Parâmetros que sobem a nota vão para `PROGRAMA\DADOS\parametros_aprendidos.json` (lidos pela reconstrução). Parar: `PROGRAMA\DADOS\laco\PARAR.txt`.
+
+
+## Janela (18/11)
+`INICIAR_SCAN3D.bat` (ou atalho SCAN3D na Área de Trabalho) → http://127.0.0.1:8841. Rotas: POST /api/modelar {passos, res}, /api/foto {imagem (data URL), caixa, ponto, yaw, pitch, altura_mm, extras:[...]}, /api/linhas {imagem}, /api/video {caminho, altura_mm, caixa, volta_graus} → GET /api/tarefa?id=.
+Opções novas da reconstrução: `Vista(..., foco_px=...)` (perspectiva; desligada por padrão) e `reconstruir(..., camera_unica=True)` (vídeo: uma escala e um eixo para todos os quadros; o escanear usa), `fechar_costas=True` (hipótese; desligado por padrão).
+
+## Modelar estilo Blender + Impressora (01/12)
+Rotas novas do servidor (porta 8841, JSON):
+- `POST /api/blender {op, ...}`: operações do Modelar (lista branca `OPS_BLENDER` em app/servidor.py: novo, posicoes, transformar_peca, extrudar, inset, bevel, loop_cut, subdividir, cortar_plano, espelhar, spin, ponte, preencher, mesclar, apagar, suavizar, normais, triangular, duplicar, separar, juntar, modificador {tipo, params}, impressao, desfazer, refazer, peca {acao}, todas). Resposta: `cena` (peças, camadas, desfazer) e `malha` (base64). Números fora do possível e operações que passariam de 1,5 milhão de faces são recusados antes de rodar.
+- `POST /api/blender_importar {nome, extensao stl|obj|ply|glb, dados base64}` ou `{de_saida: "/saida/..."}` (último resultado do Foto/Vídeo).
+- `POST /api/enviar_impressora {formato 3mf|stl|obj|ply|glb, pecas[], nome}` → arquivo em `E:\PROJETOS\SCAN3D\PARA_IMPRESSORA` + conferência (fechada ou não).
+- `POST /api/fatiar {pecas[], ajustes{...}, nome}` → G-code em PARA_IMPRESSORA + resumo (camadas, filamento, gramas, tempo) + prévia.
+Pela biblioteca: `from scan3d import blender_vivo as BV; BV.pedir({"op": "novo", "forma": "cubo", "tamanho": 20})` e `from scan3d import fatiador as FT; FT.fatiar(pecas, ajustes)`.
+
+## Escanear: fotos e/ou vídeo → objeto 3D (06/12)
+*Escrito pelo Claude em 06/12/2026 (pedido do doug de 02/12). Infraestrutura, fora do Nerael.*
+- `POST /api/escanear {fotos:[{nome, dados base64}] | caminhos:[arquivo ou pasta], videos:[{caminho, ini_s, fim_s}], medidas:{altura_mm, largura_mm, profundidade_mm} (0,5 a 5000; vazio = no chute), retificar: true|false, sessao: id (para ACRESCENTAR fotos e refazer), res}` → `{tarefa}`; `GET /api/tarefa?id=` devolve `modelo` (visor), `evidencia`, `nuvem` (até 6000 pontos), `relatorio`, `arquivos` (STL/OBJ/PLY/GLB em /saida/app/escaneamentos/<sessao>/), `rodada`, `n_fotos`, `n_videos`.
+- Motor: `scan3d/fotogrametria.py` (pontos RootSIFT → câmeras PnP + ajuste de feixes → escultura por silhueta em perspectiva → malha → escala pelas medidas → `scan3d/retificar.py` (faces retas voltam a ser retas)). Se as fotos não casam e há vídeo, cai no motor antigo `scan3d/escanear.py`.
+- Chaves do motor (no módulo, o laço professor/aluno mexe): `TOLERA`, `FOLGA_PX`, `SIGMA`, `SUAVIZAR`, `FECHAR_BURACOS`, `RAIOS_LIVRES` (desligado), `RETIFICAR`.
+- Aba **🖐️ Puxar (fácil)** (`app/web/puxar.js`): pincéis puxar/empurrar/alisar/achatar/arrastar/inflar com espelho; manda para Preparar por `/api/blender_importar`.
+- **Laço professor/aluno** (`ferramentas/laco_professor_aluno.py`): professor = arquivo certo renderizado no Blender (`ferramentas/gabarito_professor_blender.py` → `DADOS/professor_bmo/<caso>/fotos + cameras.json + verdade.stl`); aluno = o motor; nota = % da superfície visível dentro de max(1 mm, 1% da altura), por lado (frente, costas, topo…), ondulação das faces retas e o teto que a silhueta alcança (`casca_ideal.stl`). Estado em `DADOS/laco_professor/estado.json`; `PARAR.txt` para.
+
+### MANUAL_SCAN3D.md — registro legado
+
+# Manual do SCAN3D / Impressora 3D
+
+*Escrito pelo Claude em 01/12/2026. Abra o programa pelo atalho **SCAN3D** na Área de Trabalho (ou `E:\PROJETOS\SCAN3D\INICIAR_SCAN3D.bat`). Em cada aba, o botão **❓ Tour desta aba** mostra balões apontando cada controle.*
+
+## O caminho de sempre
+1. **Escanear o objeto de verdade** (aba *📷 Escanear*, a principal) ou fazer a peça do zero (*Modelar (estilo Blender)*, *Formas rápidas*).
+2. **Acertar a malha**: aba *Modelar (estilo Blender)*.
+3. **Enviar para a impressora**: botão 🖨️ no painel da direita do Modelar (grava 3MF, STL, OBJ ou PLY em `E:\PROJETOS\SCAN3D\PARA_IMPRESSORA`).
+4. **Preparar e fatiar**: aba *Preparar e imprimir* → *Fatiar* → o G-code sai na mesma pasta.
+
+## Modelar (estilo Blender)
+O Blender 2.93 trabalha por trás, sem janela: as ferramentas são as dele.
+
+| O quê | Como |
+|---|---|
+| Adicionar peça | painel da esquerda: forma + tamanho (mm) + **+**. Ou *Abrir arquivo…* (STL, OBJ, PLY, GLB) ou *Trazer o último escaneado* |
+| Modo Objeto / Edição | barra de cima, ou a tecla **Tab** |
+| Selecionar | clique (Shift soma ou tira) · **A** tudo/nada · **B** caixa · **1/2/3** vértice/aresta/face |
+| Mover, girar, escalar | **G**, **R**, **S** · depois **X/Y/Z** trava o eixo · digite um número para a medida exata · **Enter** ou clique confirma · **Esc** ou botão direito cancela |
+| Edição proporcional | **O** liga e desliga · roda do mouse durante o G/R/S muda o raio |
+| Extrudar | **E** (ou o botão): puxa a seleção e você arrasta na direção da face |
+| Inset | **I**: face para dentro (espessura e profundidade) |
+| Chanfro / arredondar | **Ctrl+B**: largura, segmentos, perfil |
+| Corte em laço | **Ctrl+R** com uma aresta selecionada: cortes |
+| Subdividir | cortes e suavizar |
+| Faca / cortar com plano | eixo, posição, e se só corta, tira um lado ou separa em 2 peças |
+| Espelhar | eixo X, Y ou Z |
+| Girar em volta (spin / torno) | eixo, ângulo, passos |
+| Ponte, Preencher (**F**), Mesclar (**M**), Apagar (**X**), Dissolver, Suavizar, Duplicar (**Shift+D**), Separar (**P**), Juntar (**Ctrl+J**), Normais, Triangular | botões do painel |
+| Seguir um traçado | *Desenhar traçado*, clique no chão para pôr os pontos, depois o modificador **seguir traçado** |
+| Modificadores | subdivisão, espessura, matriz, espelho, chanfro, booleano (cortar/juntar/interseção com outra peça), remesh, reduzir, dobrar/torcer/afunilar/esticar, seguir traçado, parafuso, suavizar, suavizar corretivo, esferizar, onda, triangular, soldar, deslocar, casca de arame, separar bordas |
+| Peças e camadas | painel da direita: clique ativa, clique duplo renomeia, 👁 esconde, campo *Camada* agrupa (Casca, Tela, Pernas...) |
+| Ver tudo | **Home** enquadra todas as peças · roda do mouse aproxima · arrastar gira a vista (clique sem arrastar seleciona) |
+| Desfazer / Refazer | **Ctrl+Z** / **Ctrl+Shift+Z** (40 passos) |
+| Conferir | diz se a peça está fechada (sem buraco nem aresta solta) |
+
+## Preparar e imprimir
+| O quê | Como |
+|---|---|
+| Mesa | tamanho X, Y e altura da sua impressora |
+| Peças | marque quais vão para a mesa; *Recarregar do Modelar* pega mudanças |
+| Cortar e separar | cortar numa altura (vira 2 peças) · separar pedaços soltos · deitar 90° · escala % |
+| Camadas e paredes | altura da camada, primeira camada, largura da linha, paredes, camadas de topo e base |
+| Estrutura interna | densidade (%) e padrão: giroide, grade, linhas, triângulos, colmeia, concêntrico |
+| Suportes e aderência | suportes automáticos (ângulo, densidade, folga), saia, aba (brim) |
+| Material e velocidade | temperaturas, velocidades, diâmetro do filamento |
+| Fatiar | gera o G-code e diz camadas, filamento (m e g) e tempo estimado; a régua mostra camada por camada |
+
+**Limites do fatiador (honesto):** é um fatiador básico próprio. Não tem suporte em árvore, costura escondida, aceleração/avanço de pressão, várias cores nem perfil de cada impressora do mercado. Para peça importante, confira a prévia ou abra o 3MF no PrusaSlicer/OrcaSlicer/Cura.
+
+## 📷 Escanear (a aba principal, 06/12)
+Transforma **fotos, vídeos ou os dois** de um objeto de verdade num 3D fechado, pronto para imprimir.
+1. **Fotos**: escolha várias de uma vez (dê a volta no objeto; de cima também ajuda). **Vídeo ou pasta**: cole o caminho, um por linha.
+2. **Medidas** (opcional): altura, largura ou profundidade, medida com régua ou no chute. É o que dá o tamanho certo; com mais de uma, ele usa a do meio e mostra a diferença entre elas. Sem nenhuma, supõe 100 mm de altura e avisa.
+3. **Deixar retas as faces retas**: endireita caixas, tampas e telas que a escultura deixa onduladas (curvas ficam como estão).
+4. **Escanear**: ele acha de onde cada foto foi tirada (fotogrametria própria), esculpe o objeto pelas silhuetas e mostra o 3D. Verde = visto pelas fotos; vermelho = nenhuma foto viu.
+5. **➕ Acrescentar e escanear de novo**: mande mais fotos ou vídeos; ele junta com os de antes e refaz **mais fino** (cada vista a mais aperta a forma e sobe a resolução).
+6. **Abrir no Modelar** (para puxar ou consertar) ou **🖨️ Preparar e imprimir**.
+
+**Funciona melhor** com objeto parado, fundo liso e diferente do objeto, boa luz e 20 a 40 fotos. **Objeto liso ou brilhante** (sem desenho) não deixa as fotos casarem: use um vídeo girando (ele cai sozinho no motor de vídeo) ou ponha marcas (fita crepe, adesivos). Buracos e cavidades (o vão de uma alça, o fundo de uma tela funda) a escultura por silhuetas não alcança.
+
+## 🖐️ Puxar (fácil)
+Massinha para o objeto escaneado, no jeito do XODÓ: **Trazer o último escaneado** (ou abrir um STL), escolher a mãozinha e passar com o **botão esquerdo**. Botão direito gira a vista, rodinha aproxima.
+- **Puxar / Empurrar**: para fora ou para dentro. **Alisar**: tira caroço. **Deixar reto**: achata a parte tocada (bom para a tela e os lados do BMO). **Arrastar**: leva um pedaço junto com o mouse. **Inflar**: engorda a parte tocada.
+- **Tamanho da mão** e **força**; **espelho** mexe os dois lados igual. **Desfazer** guarda 30 passos. **Pronto! Preparar e imprimir** leva direto para a impressora.
+
+### As outras abas de escanear
+- **Foto → 3D**: foto + caixa ou clique (fundo bagunçado) + ângulo e altura real. O que a foto não mostra é chute e aparece em vermelho no modo *Evidência*.
+- **Vídeo → 3D**: vídeo do objeto **parado num prato que gira** (ou você andando em volta com o celular à mesma distância). Robô andando ou câmera solta não serve.
+- **Linhas e eixos**: retas, os 3 eixos da foto, círculos (rodas, olhos) e o eixo de espelho.
+
+## Onde ficam as coisas
+- Programa: `E:\PROJETOS\SCAN3D\PROGRAMA` · arquivos para a impressora: `E:\PROJETOS\SCAN3D\PARA_IMPRESSORA` · resultados das abas: `PROGRAMA\SAIDA\app`.
+- Aprendizado (grafo GEP, regras, fórmulas e receitas): `E:\NERAEL_GEP\scan3d.gep.sqlite`.
+
+### INDICE_ORIGINAL.md — registro legado
+
+# SCAN3D — visão e modelagem 3D — material de base
+
+Pasta do programa: `E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D`
+
+Regras: só licença livre; copyleft (GPL, AGPL, LGPL, MPL) só como referência ou mantendo a mesma licença; antes de baixar, conferir vírus;
+nenhum modelo de IA baixado entra no programa; o que for baixado fica nesta pasta, no E:.
+
+## 1. Já pesquisado antes (links das pesquisas no E:)
+
+Nenhuma pesquisa anterior com links nesta pasta.
+
+## 2. Projetos no GitHub com licença livre (mais estrelas primeiro)
+
+Triagem automática pela busca do GitHub: alguns podem não ter nada a ver com o programa; conferir antes de usar.
+
+| Projeto | Licença | Estrelas | Última mudança | O que é | Achado pela busca |
+|---|---|---|---|---|---|
+| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | Apache-2.0 | 12.224 | 2025-07-29 | A collaboration friendly studio for NeRFs | photogrammetry |
+| [OpenDroneMap/ODM](https://github.com/OpenDroneMap/ODM) | AGPL-3.0 (copyleft) | 6.605 | 2026-11-13 | A command line toolkit to generate maps, point clouds, 3D models and DEMs from drone, balloon or kite images. 📷 | photogrammetry |
+| [openMVG/openMVG](https://github.com/openMVG/openMVG) | MPL-2.0 (copyleft) | 6.603 | 2026-11-07 | open Multiple View Geometry library. Basis for 3D computer vision and Structure from Motion. | photogrammetry |
+| [WebODM/WebODM](https://github.com/WebODM/WebODM) | AGPL-3.0 (copyleft) | 4.280 | 2026-11-17 | User-friendly, commercial-grade software for processing aerial imagery. ✈️ Download it for free! | photogrammetry |
+| [SBCV/Blender-Addon-Photogrammetry-Importer](https://github.com/SBCV/Blender-Addon-Photogrammetry-Importer) | MIT | 1.382 | 2026-02-16 | Addon to import different photogrammetry formats into Blender | photogrammetry |
+| [LeonLok/Multi-Camera-Live-Object-Tracking](https://github.com/LeonLok/Multi-Camera-Live-Object-Tracking) | GPL-3.0 (copyleft) | 1.121 | 2021-12-19 | Multi-camera live traffic and object counting with YOLO v4, Deep SORT, and Flask. | object tracking opencv |
+| [pageauc/speed-camera](https://github.com/pageauc/speed-camera) | Apache-2.0 | 1.113 | 2026-09-23 | A Unix, Windows, Raspberry Pi Object Speed Camera using python3, opencv, video streaming, motion tracking.  Includes a Standalone Web Server , Image Search usin | object tracking opencv |
+| [DmitryRyumin/ICCV-2023-25-Papers](https://github.com/DmitryRyumin/ICCV-2023-25-Papers) | MIT | 973 | 2025-11-07 | ICCV 2023-2025 Papers: Discover cutting-edge research from ICCV 2023-25, the leading computer vision conference. Stay updated on the latest in computer vision a | photogrammetry |
+| [dfki-ric/phobos](https://github.com/dfki-ric/phobos) | BSD-3-Clause | 915 | 2026-07-14 | An add-on for Blender allowing to create URDF, SDF and SMURF robot models in a WYSIWYG environment. | sdf modeling |
+| [Lewis-Stuart-11/3DGS-to-PC](https://github.com/Lewis-Stuart-11/3DGS-to-PC) | Apache-2.0 | 824 | 2025-11-02 | 3DGS-to-PC: 3D Gaussian Splatting to Dense Point Clouds [3D-VAST: ICCVW 2025] | photogrammetry |
+| [adipandas/multi-object-tracker](https://github.com/adipandas/multi-object-tracker) | MIT | 698 | 2026-07-17 | Multi-object trackers in Python | object tracking opencv |
+| [ethz-asl/polygon_coverage_planning](https://github.com/ethz-asl/polygon_coverage_planning) | GPL-3.0 (copyleft) | 671 | 2023-11-13 | Coverage planning in general polygons with holes. | photogrammetry |
+| [RizwanMunawar/yolov7-object-tracking](https://github.com/RizwanMunawar/yolov7-object-tracking) | AGPL-3.0 (copyleft) | 653 | 2026-11-05 | YOLOv7 Object Tracking Using PyTorch, OpenCV and Sort Tracking | object tracking opencv |
+| [srianant/kalman_filter_multi_object_tracking](https://github.com/srianant/kalman_filter_multi_object_tracking) | MIT | 563 | 2023-06-02 | Multiple object tracking using Kalman Filter and Hungarian Algorithm - OpenCV | object tracking opencv |
+| [RizwanMunawar/yolov8-object-tracking](https://github.com/RizwanMunawar/yolov8-object-tracking) | AGPL-3.0 (copyleft) | 377 | 2026-01-13 | YOLOv8 Object Tracking Using PyTorch, OpenCV and Ultralytics | object tracking opencv |
+| [bikz05/object-tracker](https://github.com/bikz05/object-tracker) | MIT | 341 | 2019-07-29 | Object Tracker written in Python using dlib and OpenCV | object tracking opencv |
+| [automaticdai/rpi-object-detection](https://github.com/automaticdai/rpi-object-detection) | MIT | 317 | 2026-11-06 | Real-time object detection and tracking with Raspberry Pi and OpenCV! | object tracking opencv |
+| [princeton-computational-imaging/Diffusion-SDF](https://github.com/princeton-computational-imaging/Diffusion-SDF) | MIT | 281 | 2023-07-28 | Official code repository for the paper: “Diffusion-SDF: Conditional Generative Modeling of Signed Distance Functions” | sdf modeling |
+| [noshluk2/ROS2-Self-Driving-Car-AI-using-OpenCV](https://github.com/noshluk2/ROS2-Self-Driving-Car-AI-using-OpenCV) | MIT | 219 | 2024-07-10 | ROS2 Self Driving Car using Deeplearning and Object Tracking through openCV | object tracking opencv |
+| [handcraftedcc/SDFModeler](https://github.com/handcraftedcc/SDFModeler) | GPL-3.0 (copyleft) | 128 | 2026-11-05 | SDF Modeling Toolset for Houdini | sdf modeling |
+| [vivekhsridhar/tracktor](https://github.com/vivekhsridhar/tracktor) | MIT | 125 | 2022-09-15 | Python and OpenCV based object tracking software | object tracking opencv |
+| [RizwanMunawar/yolov5-object-tracking](https://github.com/RizwanMunawar/yolov5-object-tracking) | AGPL-3.0 (copyleft) | 123 | 2025-10-21 | YOLOv5 Object Tracking + Detection + Object Blurring + Streamlit Dashboard Using OpenCV, PyTorch and Streamlit | object tracking opencv |
+| [FastTrackOrg/FastTrack](https://github.com/FastTrackOrg/FastTrack) | GPL-3.0 (copyleft) | 123 | 2026-08-13 | FastTrack is a cross-platform application designed to track multiple objects in video recording. | object tracking opencv |
+| [markusmoenig/SignedLua](https://github.com/markusmoenig/SignedLua) | GPL-3.0 (copyleft) | 108 | 2022-08-02 | Signed is a 3D modeling and construction language based on Lua and SDFs. Signed will be available for macOS and iOS and is heavily optimized for Metal. | sdf modeling |
+| [mkeeter/halfspace](https://github.com/mkeeter/halfspace) | MPL-2.0 (copyleft) | 83 | 2026-11-08 | An experimental IDE for solid modeling with distance fields | sdf modeling |
+
+## 3. Outros sites (buscas prontas)
+
+- arXiv — "single view 3d reconstruction": https://arxiv.org/search/?searchtype=all&query=single%20view%203d%20reconstruction
+- Papers with Code — "single view 3d reconstruction": https://paperswithcode.com/search?q_meta=&q=single%20view%203d%20reconstruction
+- Printables — "photogrammetry": https://www.printables.com/search/models?q=photogrammetry
+- Thingiverse — "photogrammetry": https://www.thingiverse.com/search?q=photogrammetry
+- Hackaday.io — "photogrammetry": https://hackaday.io/search?term=photogrammetry
+- Instructables — "photogrammetry": https://www.instructables.com/search/?q=photogrammetry
+
+## 4. Baixado de verdade (17/11, zip do GitHub, sem executar nada)
+
+6 repositórios baixados (126.8 MB). Antivírus: **não rodou** (o Windows Defender está desligado neste PC e o comando pede administrador). Rode o seu antivírus nesta pasta antes de executar qualquer coisa.
+
+| Repositório | Licença | Situação | Pasta |
+|---|---|---|---|
+| [LeonLok/Multi-Camera-Live-Object-Tracking](https://github.com/LeonLok/Multi-Camera-Live-Object-Tracking) | GPL-3.0 | baixado (97.3 MB) | E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\MATERIAL_BASE\github\LeonLok__Multi-Camera-Live-Object-Tracking |
+| [RizwanMunawar/yolov7-object-tracking](https://github.com/RizwanMunawar/yolov7-object-tracking) | AGPL-3.0 | baixado (0.1 MB) | E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\MATERIAL_BASE\github\RizwanMunawar__yolov7-object-tracking |
+| [SBCV/Blender-Addon-Photogrammetry-Importer](https://github.com/SBCV/Blender-Addon-Photogrammetry-Importer) | MIT | baixado (22.3 MB) | E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\MATERIAL_BASE\github\SBCV__Blender-Addon-Photogrammetry-Importer |
+| [dfki-ric/phobos](https://github.com/dfki-ric/phobos) | BSD-3-Clause | baixado (3.0 MB) | E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\MATERIAL_BASE\github\dfki-ric__phobos |
+| [pageauc/speed-camera](https://github.com/pageauc/speed-camera) | Apache-2.0 | baixado (3.4 MB) | E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\MATERIAL_BASE\github\pageauc__speed-camera |
+| [srianant/kalman_filter_multi_object_tracking](https://github.com/srianant/kalman_filter_multi_object_tracking) | MIT | baixado (0.7 MB) | E:\PROJETOS NERAEL\34 - SCAN3D – visão, rastreio e modelagem 3D\MATERIAL_BASE\github\srianant__kalman_filter_multi_object_tracking |
+
+### TESTES_LOTE06.txt — registro legado
+
+test_corrupcao (testes.teste_checkpoints.CheckpointTest.test_corrupcao) ... ok
+test_invalidacao (testes.teste_checkpoints.CheckpointTest.test_invalidacao) ... ok
+test_limite (testes.teste_checkpoints.CheckpointTest.test_limite) ... ok
+test_reutilizar_e_acrescentar (testes.teste_checkpoints.CheckpointTest.test_reutilizar_e_acrescentar) ... ok
+test_sem_diretorio (testes.teste_checkpoints.CheckpointTest.test_sem_diretorio) ... ok
+test_historico (testes.teste_calibracao_integrada.CalibracaoTest.test_historico) ... ok
+test_meta_completa (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_completa) ... ok
+test_meta_incompleta (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_incompleta) ... ok
+test_meta_invalida (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_invalida) ... ok
+test_meta_sem_caso (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_sem_caso) ... ok
+test_regressao (testes.teste_calibracao_integrada.CalibracaoTest.test_regressao) ... ok
+test_arquivos_presentes (testes.teste_inicializacao.InicializacaoTest.test_arquivos_presentes) ... ok
+test_ausentes (testes.teste_inicializacao.InicializacaoTest.test_ausentes) ... ok
+test_dependencias_ausentes (testes.teste_inicializacao.InicializacaoTest.test_dependencias_ausentes) ... ok
+test_concorrencia (testes.teste_sessao.SessaoTest.test_concorrencia) ... ok
+test_host_origem (testes.teste_sessao.SessaoTest.test_host_origem) ... ok
+test_identificadores (testes.teste_sessao.SessaoTest.test_identificadores) ... ok
+test_json_atomico (testes.teste_sessao.SessaoTest.test_json_atomico) ... ok
+test_reserva (testes.teste_sessao.SessaoTest.test_reserva) ... ok
+test_erro_e_liberacao (testes.teste_fila.FilaTest.test_erro_e_liberacao) ... ok
+test_interrupcao (testes.teste_fila.FilaTest.test_interrupcao) ... ok
+test_log_limitado (testes.teste_fila.FilaTest.test_log_limitado) ... ok
+test_ordem_limite_e_persistencia (testes.teste_fila.FilaTest.test_ordem_limite_e_persistencia) ... ok
+test_resultado_invalido (testes.teste_fila.FilaTest.test_resultado_invalido) ... ok
+test_politica_http (testes.teste_http_local_stub.HTTPTest.test_politica_http) ... ok
+test_video_e_historico (testes.teste_http_fila_stub.HTTPFilaTest.test_video_e_historico) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.439s
+
+OK
