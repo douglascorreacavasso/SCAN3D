@@ -1,6 +1,12 @@
-# SCAN3D — recuperação incremental
+# SCAN3D — documentação técnica e histórico consolidado
 
 Autor: Douglas Corrêa Cavasso. | 2026-12-12
+
+## Lote 07 — consolidação sem duplicação (12/12/2026)
+
+Fonte única do núcleo: `scan3d/`. Comparados os hashes dos vinte pares de arquivos Python: dezenove idênticos; a fotogrametria do pacote é a revisão mais recente, com cache RootSIFT do lote 06. Removidas as cópias da raiz, os caches compilados e os backups .antes_* do snapshot ativo; recuperáveis pelo commit anterior 1209919a50d577b08858e85e99664811d2064a14, sem reescrever o histórico. O módulo de qualidade e os testes permanecem em suas pastas. As referências de terceiros foram incorporadas a este documento, que passa a ser a documentação técnica e histórico único. README é apenas a entrada do projeto; não é um segundo histórico. Relatórios por lote não devem ser criados daqui em diante.
+
+Arquivos originais da interface e ferramentas ainda estão no ZIP complementar; o Git não é um pacote completo. Nenhum motor foi alterado nesta limpeza. Não houve homologação de execução integral. Não publicar dados do usuário, caches ou resultados gerados. Futuras alterações devem modificar a fonte canônica no lugar e acrescentar o histórico em ordem decrescente.
 
 ## Lote 06 — P0: checkpoints de características visuais (12/12/2026)
 
@@ -55,3 +61,42 @@ Preservar os testes em testes/ com seus caminhos relativos até recuperar o núc
 - Execução funcional, compatibilidade, instaladores, interface, regressão: NÃO TESTADO.
 - Núcleo executável: não localizado neste lote.
 - Próximos lotes: procurar pasta scan3d/, ponto de entrada, interface, assets, configurações e empacotamento. Integrar somente após comparação com o conteúdo existente.
+
+## Histórico recuperado anterior aos lotes — registros originais, não revalidados
+
+- **07/12/2026:** tema escuro nas interfaces; registros de 59/59 ataques do fatiador, 20/20 da janela e 67/67 da bateria geral. Perfil TwoTrees BLU-3 V2 i3 direct drive e pontes com ancoragem. BMO texturizado 26,5% de superfície dentro da tolerância histórica; a Impressora 3D tornou-se projeto separado. Impressão física pendente.
+- **06/12:** perfil de impressora e acabamento de paredes; correções de anéis vazados, cortes em vértices, espaçamento de linhas e preenchimento de paredes finas. Comparação histórica com PrusaSlicer 2.9.5. Escaneamento de 32 fotos de robô de referência registrado em 127 s, dimensões 108 × 56,8 × 38,3 mm.
+- **02–06/12:** escaneamento como função principal, sessão acumulativa, fotogrametria própria, retificação e edição Puxar. Professor/aluno: BMO 22,3 → 26,5% dentro de 1,9 mm; teto de silhueta estimado em 43%; robô 81,3% contra teto 83%. COLMAP não instalado naquele registro; cavar raios ficou desativado após piora. Recorte direto em fundo liso para vídeo.
+- **01/12:** edição de malhas com Blender 2.93 via servidor local; ferramentas de seleção e transformação, extrusão, inset, chanfro, corte, espelhamento, modificadores e desfazer. Preparação de impressão, G-code, 3MF, prévia de camadas e tour. Eilik de vídeo real: correspondência de silhuetas de 97% em duas fotos, não precisão volumétrica; 83% da superfície registrada como observada.
+- **30/11:** primeiros ensaios com vídeos reais de EMO e BMO; falhas com objetos articulados e movimento da câmera, não aprovados. Referências em vídeo preservadas nos arquivos originais.
+- **25/11:** refinamento do contorno em fundo texturizado (98,1 → 98,8% nas 20 fotos históricas); rastreamento sob textura, ruído e oclusão ainda limitado (19/40). Variações de campo contínuo, escala pela caixa e outras opções foram desativadas por regressão.
+- **21–22/11:** reorganização de caminhos e levantamento do projeto.
+- **17–18/11:** desenvolvimento inicial de visão, contornos, linhas, modelagem SDF, reconstrução de fotos, rastreamento, integração Blender, ficha de robôs e janela local.
+
+Os manuais, contratos completos e registros legados permanecem preservados nos RAR de origem. A síntese acima evita repetir documentos ou expor caminhos particulares no Git público.
+
+## Arquitetura e manual de desenvolvimento
+
+- `scan3d/`: motores de visão, reconstrução, modelagem, exportação e fatiamento. Importar pelo pacote, nunca pelos antigos arquivos da raiz.
+- `app/`: servidor e interface local (ainda no pacote complementar); `app/web/vendor/` abriga bibliotecas e licenças de terceiros.
+- `qualidade/`: calibração, sessões, fila e checkpoints; `testes/`: validações; `ferramentas/`: utilitários operacionais recuperados (ainda no pacote complementar).
+- `documentos/RECUPERACAO.md`: documento único, incluindo histórico, referências e estado de homologação. Atualizar este arquivo, sem criar LOTE*.md.
+- Raiz: somente entrada, apresentação e configuração do repositório. Dados de execução, resultados, logs e cache ficam locais e fora do versionamento.
+
+Para desenvolver, reunir os fontes da interface com o núcleo e executar `python iniciar_scan3d.py --check`. O BAT é um atalho de desenvolvimento, não instalador. A interface usa servidor local; a página de apresentação e a distribuição nativa ainda não estão homologadas. Prioridades: completar publicação da interface, testar inicialização integrada, checkpoints de correspondências/poses, recursos de CPU/GPU/RAM, seleção de captura, reconstrução densa e metrologia. As validações históricas não substituem testes atuais.
+
+
+## Referências externas recuperadas — 12/12/2026
+
+O RAR SCAN3D contém 583 arquivos em seis repositórios externos. Não são motores próprios do SCAN3D. Catálogo baseado nas fichas DE_ONDE_VEIO.txt e nas pastas originais; não houve execução ou auditoria integral.
+
+| Origem | Licença declarada | Uso a investigar | Arquivos |
+|---|---|---|---:|
+| https://github.com/dfki-ric/phobos | BSD-3-Clause | robótica / URDF / SDF | 190 |
+| https://github.com/SBCV/Blender-Addon-Photogrammetry-Importer | MIT | importação de fotogrametria | 176 |
+| https://github.com/pageauc/speed-camera | Apache-2.0 | rastreio e vídeo | 114 |
+| https://github.com/LeonLok/Multi-Camera-Live-Object-Tracking | GPL-3.0 | rastreio multicâmera | 70 |
+| https://github.com/RizwanMunawar/yolov7-object-tracking | AGPL-3.0 | detecção e rastreio | 22 |
+| https://github.com/srianant/kalman_filter_multi_object_tracking | MIT | filtro de Kalman e associação | 11 |
+
+Os fontes de terceiros e suas licenças ficam preservados no RAR original. Não incorporar automaticamente nem executar scripts baixados; revisar segurança, compatibilidade e obrigações de licença antes de qualquer integração. Não redistribuir pesos de modelos ou vídeos sem verificar direitos.
