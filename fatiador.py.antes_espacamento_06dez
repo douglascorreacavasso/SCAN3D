@@ -1,0 +1,405 @@
+# -*- coding: utf-8 -*-
+"""SCAN3D / Impressora 3D — FATIADOR próprio (camadas, paredes, preenchimento, suportes, saia/aba, G-code) + arquivo 3MF.
+
+Escrito pelo Claude em 01/12/2026 (infraestrutura). Ideias e nomes dos ajustes seguem os fatiadores abertos (PrusaSlicer,
+Cura, OrcaSlicer: todos AGPL/LGPL, usados só como referência de comportamento; nenhum código copiado). Usa shapely/pyclipper
+(já no .venv) para os polígonos. É um fatiador BÁSICO e honesto: paredes, topo/base sólidos, 6 padrões de preenchimento,
+suporte em grade por ângulo de saliência, saia e aba. Não faz: ponte otimizada, costura escondida, aceleração/pressão,
+árvore de suporte orgânica, várias cores.
+
+Coordenadas de entrada: as do SCAN3D (mm, Y para cima). Na mesa: X e Y da mesa, Z = altura (Z da impressora = Y do SCAN3D).
+"""
+import base64
+import io
+import json
+import math
+import time
+import zipfile
+
+import numpy as np
+from shapely import affinity
+from shapely.geometry import LineString, MultiLineString, MultiPolygon, Polygon
+from shapely.ops import polygonize, unary_union
+
+PADRAO = dict(altura_camada=0.2, primeira_camada=0.24, largura_linha=0.42, paredes=2, camadas_topo=4, camadas_base=3,
+              preenchimento=15, padrao="giroide", suporte=False, angulo_suporte=50, densidade_suporte=15, folga_suporte=0.2,
+              saia=True, aba=0.0, temp_bico=210, temp_mesa=60, vel_parede=40, vel_preenchimento=60, vel_viagem=150,
+              filamento=1.75, densidade_material=1.24, mesa=[220, 220, 250],
+              # 06/12: retração e salto em Z (sem isso a impressora real escorre fio nas viagens), velocidades da 1ª camada e
+              # da parede de fora, ventoinha, começo com purga e perfil da impressora
+              retracao=0.0, vel_retracao=35, viagem_min_retracao=2.0, salto_z=0.0, vel_externa=0, vel_primeira=0,
+              temp_bico_primeira=0, temp_bico_espera=0, ventoinha_desde=1, purga=False, perfil="")
+# 06/12: a impressora do doug (achada em D:\PROGRAMAS\MY_AI\08_HARDWARE_MAQUINAS_E_INTEGRACOES\TwoTrees BLU-3 V2): números do perfil
+# do PrusaSlicer que já foi testado lá (0.20mm QUALITY + Generic PLA). Só números de máquina, nenhum código copiado.
+_BLU3 = dict(mesa=[235, 235, 280], altura_camada=0.2, primeira_camada=0.2, largura_linha=0.45, paredes=3, camadas_topo=5, camadas_base=4,
+             preenchimento=15, padrao="grade", temp_bico=205, temp_bico_primeira=205, temp_bico_espera=150, temp_mesa=60,
+             vel_parede=40, vel_externa=25, vel_preenchimento=50, vel_primeira=20, vel_viagem=150, filamento=1.75,
+             viagem_min_retracao=2.0, salto_z=0.2, ventoinha_desde=1, purga=True, saia=True)
+PERFIS = {
+    "blu3_direct": dict(_BLU3, nome="TwoTrees BLU-3 V2 · Direct Drive (bico 0,4)", retracao=1.5, vel_retracao=35),
+    "blu3_bowden": dict(_BLU3, nome="TwoTrees BLU-3 V2 · Bowden (bico 0,4)", retracao=5.0, vel_retracao=40),
+    "generica": dict(nome="Outra impressora (genérica)"),
+}
+PADROES = ("linhas", "grade", "triangulos", "giroide", "concentrico", "colmeia")
+CAMADAS_MAX = 4000
+LIMITES = dict(altura_camada=(0.04, 1.0), primeira_camada=(0.05, 1.0), largura_linha=(0.1, 2.0), paredes=(0, 20), camadas_topo=(0, 50),
+               camadas_base=(0, 50), preenchimento=(0, 100), angulo_suporte=(0, 89), densidade_suporte=(1, 100), folga_suporte=(0, 5),
+               aba=(0, 50), temp_bico=(0, 450), temp_mesa=(0, 150), vel_parede=(1, 1000), vel_preenchimento=(1, 1000),
+               vel_viagem=(1, 2000), filamento=(1.0, 3.0), densidade_material=(0.5, 20), retracao=(0, 15), vel_retracao=(1, 200),
+               viagem_min_retracao=(0, 50), salto_z=(0, 5), vel_externa=(0, 1000), vel_primeira=(0, 1000), temp_bico_primeira=(0, 450),
+               temp_bico_espera=(0, 450), ventoinha_desde=(0, 50))
+
+
+def _tri_de_visor(pecas):
+    """[{posicoes b64 float32, indices b64 uint32}] -> V (n,3), F (m,3) juntos."""
+    Vs, Fs, base = [], [], 0
+    for p in pecas:
+        v = np.frombuffer(base64.b64decode(p["posicoes"]), "<f4").reshape(-1, 3).astype(np.float64)
+        f = np.frombuffer(base64.b64decode(p["indices"]), "<u4").reshape(-1, 3).astype(np.int64) + base
+        Vs.append(v)
+        Fs.append(f)
+        base += len(v)
+    if not Vs:
+        raise ValueError("nada para fatiar")
+    return np.concatenate(Vs), np.concatenate(Fs)
+
+
+def na_mesa(V, mesa):
+    """Põe a peça em pé na mesa (Z da impressora = Y do SCAN3D), centralizada. Devolve pontos (x, y, z) da impressora."""
+    P = np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1)
+    P[:, 2] -= P[:, 2].min()
+    c = (P[:, :2].min(0) + P[:, :2].max(0)) / 2
+    P[:, 0] += mesa[0] / 2 - c[0]
+    P[:, 1] += mesa[1] / 2 - c[1]
+    return P
+
+
+def corte_na_altura(P, F, z):
+    """Polígonos (shapely) da fatia na altura z (regra par/ímpar: buraco dentro de buraco volta a ser cheio)."""
+    T = P[F]
+    zs = T[:, :, 2]
+    # 06/12 (teste de inversão): corte EXATAMENTE na altura de um vértice (face reta de uma peça de CAD) podia dar fatia
+    # vazia; sobe um fio de cabelo (0,1 µm) para o corte sempre atravessar as faces
+    while np.any(np.abs(zs - z) < 1e-5):
+        z += 1e-4
+    cruza = (zs.min(1) < z) & (zs.max(1) > z)
+    T = T[cruza]
+    if not len(T):
+        return Polygon()
+    segs = []
+    for tri in T:
+        pts = []
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            za, zb = tri[a, 2], tri[b, 2]
+            if (za < z) != (zb < z):
+                t = (z - za) / (zb - za)
+                pts.append(tuple((tri[a, :2] + t * (tri[b, :2] - tri[a, :2])).round(4)))
+        if len(pts) == 2 and pts[0] != pts[1]:
+            segs.append(LineString(pts))
+    # 06/12 (teste de inversão): o polygonize devolve o anel JÁ com o furo e o furo de novo como peça; no par/ímpar isso
+    # tapava o furo (anel, argola, peça vazada saíam maciços). Só o contorno de fora de cada face entra no par/ímpar.
+    polys = [Polygon(p.exterior) for p in polygonize(unary_union(segs))]
+    if not polys:
+        return Polygon()
+    polys.sort(key=lambda p: -p.area)
+    res = Polygon()
+    for p in polys:
+        res = res.symmetric_difference(p)
+    return res.buffer(0)
+
+
+def _linhas(regiao, angulo, espaco, desloc=0.0):
+    if regiao.is_empty or espaco <= 0:
+        return []
+    c = regiao.centroid
+    r = math.hypot(*(np.array(regiao.bounds[2:]) - np.array(regiao.bounds[:2]))) / 2 + espaco
+    n = int(2 * r / espaco) + 2
+    if n > 20000:
+        raise ValueError("preenchimento denso demais para esta peça")
+    ls = [((c.x - r, c.y - r + k * espaco + desloc), (c.x + r, c.y - r + k * espaco + desloc)) for k in range(n)]
+    ml = affinity.rotate(MultiLineString(ls), angulo, origin=c)
+    return _caminhos(ml.intersection(regiao))
+
+
+def _giroide(regiao, z, espaco):
+    if regiao.is_empty:
+        return []
+    x0, y0, x1, y1 = regiao.bounds
+    per = 2 * espaco * 2
+    fase = 2 * math.pi * z / per
+    xs = np.arange(x0 - espaco, x1 + espaco, max(0.2, espaco / 6))
+    ls = []
+    vertical = int(z / 0.6) % 2 == 0
+    for k in range(int((y1 - y0) / espaco) + 3):
+        base = y0 - espaco + k * espaco
+        ys = base + 0.35 * espaco * np.sin(2 * math.pi * xs / per + fase + k * math.pi)
+        ls.append(list(zip(xs, ys)))
+    ml = MultiLineString(ls)
+    if vertical:
+        ml = affinity.rotate(ml, 90, origin=regiao.centroid)
+    return _caminhos(ml.intersection(regiao))
+
+
+def _concentrico(regiao, espaco, largura):
+    out, k = [], 0
+    while k < 400:
+        r = regiao.buffer(-(k + 0.5) * espaco)
+        if r.is_empty:
+            break
+        out += _aneis(r)
+        k += 1
+    return out
+
+
+def _aneis(g):
+    out = []
+    for p in getattr(g, "geoms", [g]):
+        if p.is_empty or not hasattr(p, "exterior"):
+            continue
+        out.append(list(p.exterior.coords))
+        out += [list(i.coords) for i in p.interiors]
+    return out
+
+
+def _caminhos(g):
+    if g.is_empty:
+        return []
+    if g.geom_type == "LineString":
+        return [list(g.coords)]
+    return [list(x.coords) for x in getattr(g, "geoms", []) if x.geom_type == "LineString" and not x.is_empty]
+
+
+def preenchimento(regiao, padrao, densidade, k, z, largura):
+    if densidade <= 0 or regiao.is_empty:
+        return []
+    esp = largura * 100.0 / max(1.0, min(100.0, densidade))
+    if padrao == "linhas":
+        return _linhas(regiao, 45 if k % 2 else -45, esp)
+    if padrao == "grade":
+        return _linhas(regiao, 45, esp * 2) + _linhas(regiao, -45, esp * 2)
+    if padrao == "triangulos":
+        return _linhas(regiao, 0, esp * 3) + _linhas(regiao, 60, esp * 3) + _linhas(regiao, 120, esp * 3)
+    if padrao == "colmeia":
+        return _linhas(regiao, (k % 3) * 60, esp * 1.5)
+    if padrao == "concentrico":
+        return _concentrico(regiao, esp, largura)
+    return _giroide(regiao, z, esp)
+
+
+def fatiar(pecas, ajustes=None, ao_progredir=None):
+    a = dict(PADRAO)
+    perfil = str((ajustes or {}).get("perfil") or "")
+    if perfil and perfil not in PERFIS:
+        raise ValueError("impressora desconhecida: %s" % perfil[:40])
+    if perfil:                                                # números da impressora; o que a pessoa mudar na tela vale por cima
+        a.update({k: v for k, v in PERFIS[perfil].items() if k in PADRAO})
+    a.update({k: v for k, v in (ajustes or {}).items() if k in PADRAO})
+    a["perfil"] = perfil
+    if a["padrao"] not in PADROES:
+        raise ValueError("padrão de preenchimento desconhecido: %s" % a["padrao"])
+    for k, (lo, hi) in LIMITES.items():                       # bateria de ataques 01/12: número fora do possível
+        try:
+            v = float(a[k])
+        except (TypeError, ValueError):
+            raise ValueError("%s precisa ser um número" % k)
+        if not (lo <= v <= hi):
+            raise ValueError("%s fora do possível (%g a %g)" % (k, lo, hi))
+    try:
+        a["mesa"] = [float(x) for x in a["mesa"]][:3]
+    except (TypeError, ValueError):
+        raise ValueError("mesa: três números (X, Y e altura em mm)")
+    if len(a["mesa"]) != 3 or not all(10 <= x <= 2000 for x in a["mesa"]):
+        raise ValueError("mesa: X, Y e altura entre 10 e 2000 mm")
+    h, w = float(a["altura_camada"]), float(a["largura_linha"])
+    if not (0.04 <= h <= 1.0 and 0.1 <= w <= 2.0):
+        raise ValueError("altura de camada ou largura de linha fora do possível")
+    V, F = _tri_de_visor(pecas)
+    P = na_mesa(V, a["mesa"])
+    alt = float(P[:, 2].max())
+    tam = (P[:, :2].max(0) - P[:, :2].min(0))
+    if tam[0] > a["mesa"][0] or tam[1] > a["mesa"][1] or alt > a["mesa"][2]:
+        raise ValueError("a peça (%.0f × %.0f × %.0f mm) não cabe na mesa %s" % (tam[0], tam[1], alt, a["mesa"]))
+    zs = [float(a["primeira_camada"])]
+    while zs[-1] + h <= alt + 1e-6:
+        zs.append(zs[-1] + h)
+    if len(zs) > CAMADAS_MAX:
+        raise ValueError("camadas demais (%d); aumente a altura de camada" % len(zs))
+    t0 = time.time()
+    regioes = [corte_na_altura(P, F, z - (h if i else zs[0]) / 2) for i, z in enumerate(zs)]
+    n = len(zs)
+    nt, nb = int(a["camadas_topo"]), int(a["camadas_base"])
+    camadas, suporte_acima = [], Polygon()
+    sup = [Polygon()] * n
+    if a["suporte"]:
+        tol = h / math.tan(math.radians(max(5.0, min(85.0, 90 - float(a["angulo_suporte"])))))
+        for i in range(n - 1, 0, -1):
+            saliente = regioes[i].difference(regioes[i - 1].buffer(tol))
+            suporte_acima = unary_union([suporte_acima, saliente]) if not saliente.is_empty else suporte_acima
+            sup[i - 1] = suporte_acima.difference(regioes[i - 1].buffer(float(a["folga_suporte"]) + w))
+            suporte_acima = sup[i - 1]
+    for i, z in enumerate(zs):
+        reg = regioes[i]
+        caminhos = []
+        paredes = []
+        for p in range(int(a["paredes"])):
+            anel = reg.buffer(-(p + 0.5) * w)
+            if anel.is_empty:
+                break
+            paredes += [("parede_ext" if p == 0 else "parede", c) for c in _aneis(anel)]
+        dentro = reg.buffer(-int(a["paredes"]) * w)
+        acima = [regioes[j] for j in range(i + 1, min(n, i + 1 + nt))]
+        abaixo = [regioes[j] for j in range(max(0, i - nb), i)]
+        solido = Polygon()
+        if not dentro.is_empty:
+            cobre_cima = acima[0] if len(acima) == nt else Polygon()
+            for r in acima[1:]:
+                cobre_cima = cobre_cima.intersection(r)
+            cobre_baixo = abaixo[0] if len(abaixo) == nb else Polygon()
+            for r in abaixo[1:]:
+                cobre_baixo = cobre_baixo.intersection(r)
+            solido = dentro.difference(cobre_cima).union(dentro.difference(cobre_baixo)).buffer(0)
+            if i < nb:
+                solido = dentro
+        esparso = dentro.difference(solido)
+        caminhos += paredes[::-1]                    # de dentro para fora: a parede de fora sai por último (fica mais lisa)
+        caminhos += [("solido", c) for c in _linhas(solido, 45 if i % 2 else -45, w)]
+        caminhos += [("preenchimento", c) for c in preenchimento(esparso, a["padrao"], float(a["preenchimento"]), i, z, w)]
+        if a["suporte"] and not sup[i].is_empty:
+            caminhos += [("suporte", c) for c in _linhas(sup[i], 0, w * 100.0 / max(5.0, float(a["densidade_suporte"])))]
+        if i == 0:
+            base = unary_union([reg, sup[0]]) if a["suporte"] else reg
+            if a["aba"] and float(a["aba"]) > 0:
+                for k in range(int(float(a["aba"]) / w)):
+                    caminhos += [("aba", c) for c in _aneis(base.buffer((k + 0.5) * w))]
+            if a["saia"]:
+                caminhos += [("saia", c) for c in _aneis(base.buffer(3 + float(a["aba"] or 0)).convex_hull)]
+        camadas.append(dict(z=round(z, 3), caminhos=caminhos))
+        if ao_progredir and i % 20 == 0:
+            ao_progredir(i, n)
+    gcode, est = _gcode(camadas, a)
+    return dict(camadas=camadas, gcode=gcode, resumo=dict(camadas=n, altura_mm=round(alt, 2), tamanho_mm=[round(float(tam[0]), 1), round(float(tam[1]), 1)],
+                                                         segundos_fatiando=round(time.time() - t0, 1), **est), ajustes=a)
+
+
+def _gcode(camadas, a):
+    """06/12: retração + salto em Z nas viagens, 1ª camada devagar, parede de fora mais devagar, começo com purga (perfil da
+    impressora) e fio com seção de 'estádio' (retângulo com pontas redondas), como os fatiadores de mercado: antes era
+    largura × altura, que punha ~10% de plástico a mais."""
+    w, h = float(a["largura_linha"]), float(a["altura_camada"])
+    area_fil = math.pi * (float(a["filamento"]) / 2) ** 2
+    tb, tm = int(a["temp_bico"]), int(a["temp_mesa"])
+    tb1 = int(a["temp_bico_primeira"] or tb)
+    ret, vret = float(a["retracao"]), float(a["vel_retracao"])
+    hop, vmin_ret = float(a["salto_z"]), float(a["viagem_min_retracao"])
+    nome = PERFIS.get(a.get("perfil") or "", {}).get("nome", "genérica")
+    L = ["; G-code gerado pelo SCAN3D / Impressora 3D (Claude, fatiador próprio) - " + time.strftime("%Y-%m-%d %H:%M"),
+         "; impressora: " + nome,
+         "; ajustes: " + json.dumps({k: a[k] for k in a if k != "mesa"}, ensure_ascii=False),
+         "G90 ; coordenadas absolutas", "M83 ; extrusora relativa"]
+    if a["temp_bico_espera"]:                      # perfil da BLU-3: bico morno no home para não escorrer
+        L += ["M104 S%d" % int(a["temp_bico_espera"]), "M140 S%d" % tm, "G4 S20", "G28 ; home", "; G29 ; tire o ';' se tiver sonda (BLTouch)",
+              "G1 Z50 F240", "G1 X2.0 Y10 F3000", "M104 S%d" % tb1, "M190 S%d" % tm, "M109 S%d" % tb1]
+    else:
+        L += ["M140 S%d" % tm, "M104 S%d" % tb1, "G28", "M190 S%d" % tm, "M109 S%d" % tb1]
+    if a["purga"]:
+        L += ["G1 Z0.28 F240", "G92 E0", "G1 X2.0 Y140 E10 F1500 ; purga", "G1 X2.3 Y140 F5000", "G92 E0", "G1 X2.3 Y10 E10 F1200 ; purga", "G92 E0"]
+    L += ["G1 Z2 F3000"]
+    E_total, seg, x0, y0, retraido = 0.0, 0.0, None, None, False
+    vp, vi = float(a["vel_parede"]), float(a["vel_preenchimento"])
+    vel = {"parede": vp, "parede_ext": float(a["vel_externa"] or vp), "solido": vi, "preenchimento": vi, "suporte": vi, "saia": vp, "aba": vp}
+    v1 = float(a["vel_primeira"] or 0)
+    for k, c in enumerate(camadas):
+        hz = float(a["primeira_camada"]) if k == 0 else h
+        secao = max(0.0, (w - hz) * hz) + math.pi * (hz / 2) ** 2     # fio achatado: retângulo + 2 meias-luas
+        L.append(";LAYER:%d" % k)
+        if ret and not retraido:                     # troca de camada com o bico retraído
+            L.append("G1 E-%.3f F%d" % (ret, vret * 60))
+            retraido = True
+        L.append("G1 Z%.3f F600" % c["z"])
+        if k == 1:
+            if tb1 != tb:
+                L.append("M104 S%d" % tb)
+        if k == int(a["ventoinha_desde"]):
+            L.append("M106 S255")
+        for tipo, pts in c["caminhos"]:
+            if len(pts) < 2:
+                continue
+            x, y = pts[0][0], pts[0][1]
+            d = math.hypot(x - x0, y - y0) if x0 is not None else 1e9
+            if d > 1e-3:
+                longe = d >= vmin_ret
+                if ret and longe and not retraido:
+                    L.append("G1 E-%.3f F%d" % (ret, vret * 60))
+                    retraido = True
+                if hop and longe:
+                    L.append("G1 Z%.3f F600" % (c["z"] + hop))
+                L.append("G0 X%.3f Y%.3f F%d" % (x, y, a["vel_viagem"] * 60))
+                if hop and longe:
+                    L.append("G1 Z%.3f F600" % c["z"])
+                if x0 is not None:
+                    seg += d / a["vel_viagem"]
+            if retraido:
+                L.append("G1 E%.3f F%d" % (ret, vret * 60))
+                retraido = False
+            v = (v1 if (k == 0 and v1) else vel.get(tipo, 40) * (0.5 if k == 0 else 1))
+            L.append(";TYPE:%s" % tipo)
+            xa, ya = round(pts[0][0], 3), round(pts[0][1], 3)
+            for xb, yb in pts[1:]:
+                xb, yb = round(xb, 3), round(yb, 3)       # 06/12: ponto que arredonda igual ao anterior não vira linha
+                d = math.hypot(xb - xa, yb - ya)
+                if d < 1e-3:
+                    continue
+                e = d * secao / area_fil
+                E_total += e
+                seg += d / v
+                L.append("G1 X%.3f Y%.3f E%.5f F%d" % (xb, yb, e, v * 60))
+                xa, ya = xb, yb
+            x0, y0 = xa, ya
+    zf = (camadas[-1]["z"] + 2 if camadas else 10)
+    if ret and not retraido:
+        L.append("G1 E-%.3f F%d" % (ret, vret * 60))
+    L += ["G1 Z%.2f F600 ; levanta o bico" % min(zf, float(a["mesa"][2])), "G1 X5 Y%.1f F%d ; apresenta a peça" % (float(a["mesa"][1]) * 0.85, a["vel_viagem"] * 60),
+          "M140 S0", "M104 S0", "M107", "M84 X Y E"]
+    gramas = E_total * area_fil / 1000.0 * a["densidade_material"]
+    return "\n".join(L) + "\n", dict(filamento_m=round(E_total / 1000.0, 2), gramas=round(gramas, 1), tempo_min=round(seg / 60.0 * 1.15, 1))
+
+
+def previa(camadas, max_pontos=400000):
+    """Caminhos de todas as camadas em formato compacto para o visor (tipo, z, pontos), com teto de pontos."""
+    tipos = {"parede": 0, "parede_ext": 0, "solido": 1, "preenchimento": 2, "suporte": 3, "saia": 4, "aba": 5}
+    total = sum(len(pts) for c in camadas for _, pts in c["caminhos"])
+    passo = max(1, math.ceil(total / max_pontos))           # peça grande: todas as camadas, com menos pontos por caminho
+    out = []
+    for c in camadas:
+        for t, pts in c["caminhos"]:
+            q = pts[::passo] if passo > 1 and len(pts) > 2 else pts
+            if passo > 1 and len(pts) > 2 and q[-1] != pts[-1]:
+                q = list(q) + [pts[-1]]
+            out.append([tipos.get(t, 2), c["z"], [round(v, 2) for p in q for v in p[:2]]])
+    return out, passo > 1
+
+
+def salvar_3mf(caminho, pecas, nome="SCAN3D"):
+    """3MF (o formato que os fatiadores modernos preferem): um objeto por peça, em mm, Z para cima."""
+    objs, itens = [], []
+    for k, p in enumerate(pecas, 1):
+        v = np.frombuffer(base64.b64decode(p["posicoes"]), "<f4").reshape(-1, 3)
+        f = np.frombuffer(base64.b64decode(p["indices"]), "<u4").reshape(-1, 3)
+        vs = "".join('<vertex x="%.4f" y="%.4f" z="%.4f"/>' % (x, -z, y) for x, y, z in v)
+        ts = "".join('<triangle v1="%d" v2="%d" v3="%d"/>' % tuple(t) for t in f)
+        nomeo = "".join(ch for ch in str(p.get("nome", "peca")) if ch.isalnum() or ch in " _-")[:60]
+        objs.append('<object id="%d" name="%s" type="model"><mesh><vertices>%s</vertices><triangles>%s</triangles></mesh></object>' % (k, nomeo, vs, ts))
+        itens.append('<item objectid="%d"/>' % k)
+    modelo = ('<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="pt-BR" '
+              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">SCAN3D</metadata>'
+              '<metadata name="Title">%s</metadata><resources>%s</resources><build>%s</build></model>') % (nome, "".join(objs), "".join(itens))
+    tipos = ('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+             '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(caminho, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", tipos)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", modelo)
+    return caminho
