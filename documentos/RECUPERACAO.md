@@ -2,6 +2,12 @@
 
 Autor: Douglas Corrêa Cavasso. | 2026-12-12
 
+## Lote 05 — P0: fila persistente (12/12/2026)
+
+Novo módulo qualidade/fila.py com SQLite, até oito tarefas admitidas, um executor de vídeo/escaneamento por processo, registro de estado e das últimas 100 mensagens, resultado persistido e histórico de 50 tarefas. Interrupções detectadas na abertura do banco são marcadas como erro/interrompida, nunca como concluídas. Não há retomada do ponto algorítmico nem reinício automático. A integração local do servidor usa /api/tarefas, /api/tarefa, bloqueio de admissão antes de adicionar entradas, e nova página Tarefas com repetição explícita de sessões a partir das entradas salvas. Vídeos externos precisam continuar disponíveis.
+
+21 testes locais passaram: cinco novos unitários de fila, um novo HTTP com motor simulado e 15 regressões anteriores (incluindo HTTP simulado). Testes de recuperação usam registro sintético de interrupção e reabertura real do banco; não simularam desligamento físico. Sintaxe Python e JS revisadas. Não foram testados motores reais, consumo de RAM/GPU, cancelamento, execução multiprocesso, retomada intermediária ou instaladores. Histórico SQLite ainda sem política de retenção. Publicação parcial: módulo, testes unitários, inicializador e documentação; servidor e interface integrados permanecem no ZIP local de sobreposição. Nenhum motor original alterado.
+
 ## Lote 04 — P0: proteção de sessões e servidor local (12/12/2026)
 
 Detectados no servidor recuperado: escritas concorrentes no mesmo sessao.json, sobrescrita de rodadas e ausência de validação de Host/Origin. Implementados Reservas, gravar_json e pedido_local. A interface recuperada foi adaptada no ZIP local: reserva exclusiva por sessão até finalizar a tarefa, numeração persistida antes da execução, resposta HTTP 409 para sessão ocupada, verificação de Host, Origin e Content-Type. Inicializador verifica o novo módulo.
