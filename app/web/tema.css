@@ -1,0 +1,85 @@
+/* SCAN3D — tema escuro confortável (07/12/2026, pedido do doug: "melhoraria o design do Scan 3D").
+   Mesma paleta da Impressora 3D (cinza grafite, texto claro sem branco puro, laranja suave só nas ações).
+   Sem neon (regra de conforto visual do doug). Carregado depois do <style> da página, então só sobrepõe cores e
+   espaçamentos: nenhum id, classe ou função mudou. Para voltar ao claro, basta tirar a linha <link> do index.html. */
+:root {
+  --f: #232427; --p: #2c2d31; --p2: #34363b; --t: #dedfe3; --fr: #a9abb2; --l: #45474d;
+  --ac: #e2884f; --ac2: #ed6b21; --ok: #7fb37f; --er: #d27171; --sel: #3d3a36;
+}
+html, body { background: var(--f); color: var(--t); }
+::selection { background: #7a5a3f; color: #fff; }
+* { scrollbar-color: #4d5057 transparent; scrollbar-width: thin; }
+
+/* ---------- topo: abas numa linha só, como as abas do PrusaSlicer ---------- */
+#topo { background: #1d1e21; border-bottom: 1px solid var(--l); padding: 0 10px; gap: 2px; height: 46px; align-items: stretch; overflow-x: auto; overflow-y: hidden; }
+#topo h1 { align-self: center; font-size: 17px; letter-spacing: .5px; margin: 0 14px 0 4px; color: var(--t); white-space: nowrap; }
+#topo h1::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--ac); margin-right: 8px; vertical-align: 1px; }
+.aba { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 12px; color: var(--fr); white-space: nowrap; font-size: 14px; }
+.aba:hover { color: var(--t); background: #26282c; }
+.aba.on { background: #26282c; color: var(--t); border-color: transparent; border-bottom-color: var(--ac2); }
+#topo .dirt { align-self: center; padding-left: 10px; }
+#topo .dirt .bt { white-space: nowrap; }
+#corpo, .tela { height: calc(100% - 46px); }
+
+/* ---------- painéis ---------- */
+#lado, .painel { background: var(--p) !important; border-color: var(--l); }
+.painel h3, h3 { color: var(--t); }
+.painel h3 { text-transform: uppercase; font-size: 12px; letter-spacing: .6px; color: var(--fr); border-bottom: 1px solid var(--l); padding-bottom: 3px; margin-top: 14px; }
+label { color: var(--fr); }
+.dica, .msg { color: var(--fr); }
+a { color: var(--ac); }
+#lado > .pn > p:first-child, #lado > .pn > b:first-child { color: var(--t); }
+
+/* ---------- botões ---------- */
+.bt { background: var(--p2); color: var(--t); border-color: var(--l); }
+.bt:hover { border-color: var(--ac); }
+.bt.on { background: var(--sel); border-color: var(--ac); }
+.bt.pri { background: var(--ac2); border-color: var(--ac2); color: #fff; }
+.bt.pri:hover { background: #d86020; }
+.bt:disabled { opacity: .45; cursor: default; }
+
+/* botões grandes da aba Puxar */
+.bg { background: var(--p2) !important; border-color: var(--l) !important; color: var(--t) !important; }
+.bg:hover { border-color: var(--ac) !important; }
+.bg.on { background: var(--sel) !important; border-color: var(--ac) !important; }
+#imprimirPux { background: #2f3b33 !important; border-color: #5f8f6b !important; }
+
+/* ---------- campos ---------- */
+input[type=number], input[type=text], select, textarea { background: #1f2023; color: var(--t); border-color: var(--l); }
+input[type=number]:focus, input[type=text]:focus, select:focus, textarea:focus { outline: none; border-color: var(--ac); }
+textarea::placeholder, input::placeholder { color: #70737b; }
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--ac2); }
+input[type=file] { color: var(--fr); }
+input[type=file]::file-selector-button { background: var(--p2); color: var(--t); border: 1px solid var(--l); border-radius: 7px; padding: 5px 10px; margin-right: 8px; cursor: pointer; font: inherit; }
+input[type=file]::file-selector-button:hover { border-color: var(--ac); }
+
+/* ---------- caixas ---------- */
+.peca, details { background: #303237 !important; border-color: var(--l); }
+details[open] { background: #2f3135 !important; }
+details summary b { color: var(--t); }
+.pec.on { background: var(--sel); }
+.pec:hover { background: #33353a; }
+.cam b { color: var(--fr); }
+kbd { background: #1f2023; color: var(--t); border-color: #5a5d64; }
+#barraMod .dica { color: var(--fr); }
+canvas.des { border-color: var(--l); }
+
+/* ---------- avisos sobre a vista 3D ---------- */
+#info, #msgMod, #msgPrep, #msgPux { background: rgba(29, 30, 33, .9) !important; border-color: var(--l) !important; color: var(--t); backdrop-filter: blur(3px); }
+#vbar .bt, .barra .bt { background: rgba(44, 45, 49, .92); }
+#vbar .bt.on, .barra .bt.on { background: var(--sel); }
+.caixaSel { border-color: #e2a35f; background: #e2a35f22; }
+
+/* ---------- janelas e balões ---------- */
+dialog, .modal, .janela { background: var(--p); color: var(--t); border-color: var(--l); }
+
+/* balões do passo a passo (o tour.js coloca o estilo dele depois, por isso o !important) */
+.tourBal { background: #303237 !important; color: var(--t) !important; border-color: #6b5a48 !important; box-shadow: 0 8px 28px #0008 !important; }
+.tourBal .seta { background: #303237 !important; border-color: #6b5a48 !important; }
+.tourBal button { background: var(--p2) !important; color: var(--t) !important; border-color: var(--l) !important; }
+.tourBal button.pri { background: var(--ac2) !important; border-color: var(--ac2) !important; color: #fff !important; }
+.tourBal small { color: var(--fr) !important; }
+.tourMira { border-color: var(--ac) !important; }
+input:not([type]) { width: 100%; padding: 5px 7px; border: 1px solid var(--l); border-radius: 7px; font: inherit; font-size: 14px; background: #1f2023; color: var(--t); }
+/* áreas brancas de desenhar e de foto: um pouco menos de brilho para não ofuscar no tema escuro */
+canvas.des { filter: brightness(.9); }

@@ -1,0 +1,10 @@
+{"robo":"emo_teste","nome":"EMO (ficha de teste do SCAN3D, não é a da ROBOFICINA)",
+ "pecas":[
+  {"nome":"cabeca","camada":"casca","cor":"#2b2d33","passos":[{"forma":"caixa","centro":[0,78,0],"tamanho":[86,62,66],"raio_canto":16}],"imprimir":{"oco":1.6}},
+  {"nome":"fone_arco","camada":"casca","cor":"#3a3d55","passos":[{"forma":"toro","centro":[0,82,0],"raio_maior":44,"raio_menor":4,"rot":[90,0,0]},{"forma":"caixa","centro":[0,40,0],"tamanho":[120,70,120],"op":"cortar"}]},
+  {"nome":"tela","camada":"tela embutida","cor":"#0d0f12","passos":[{"forma":"caixa","centro":[0,78,31],"tamanho":[62,42,6],"raio_canto":5}]},
+  {"nome":"perna_esq","camada":"casca","cor":"#2b2d33","passos":[{"forma":"caixa","centro":[-20,30,0],"tamanho":[16,40,22],"raio_canto":3}]},
+  {"nome":"perna_dir","camada":"casca","cor":"#2b2d33","passos":[{"forma":"caixa","centro":[20,30,0],"tamanho":[16,40,22],"raio_canto":3}]},
+  {"nome":"skate","camada":"base","cor":"#4a4d57","passos":[{"forma":"caixa","centro":[0,6,0],"tamanho":[160,8,60],"raio_canto":4}]}
+ ],
+ "vistas":[{"nome":"foto_skate","imagem":"E:/PROJETOS NERAEL/33 - ROBOFICINA – clones 3D dos robozinhos/REFERENCIAS/fotos_doug/emo_original_skate.png","yaw":30,"pitch":15,"buscar_angulo":25}]}

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCAN3D</title>
+<style>
+:root{--f:#f4f2ee;--p:#ffffff;--t:#2f3036;--fr:#6c6d76;--l:#dcd8d0;--ac:#6f8fb8;--ok:#5f9e6e;--er:#c06060}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--f);color:var(--t);font:15px/1.45 'Segoe UI',system-ui,sans-serif}
+#topo{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--l);background:var(--p)}
+#topo h1{font-size:18px;margin:0 12px 0 0}
+.aba{padding:7px 14px;border:1px solid var(--l);border-radius:9px;background:#faf9f6;cursor:pointer;font:inherit}
+.aba.on{background:#e3ebf5;border-color:var(--ac)}
+#corpo{display:grid;grid-template-columns:420px 1fr;height:calc(100% - 52px)}
+#lado{overflow:auto;padding:12px 14px;border-right:1px solid var(--l);background:var(--p)}
+#vis{position:relative}#v{position:absolute;inset:0}
+#vbar{position:absolute;left:10px;top:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:70%}
+#info{position:absolute;left:10px;bottom:10px;right:10px;background:#ffffffdd;border:1px solid var(--l);border-radius:9px;padding:8px 10px;font-size:13.5px;max-height:38%;overflow:auto}
+.bt{padding:6px 11px;border:1px solid var(--l);border-radius:8px;background:#faf9f6;color:var(--t);cursor:pointer;font:inherit;font-size:14px}
+.bt.pri{background:#e3ebf5;border-color:var(--ac)}.bt.on{background:#e3ebf5;border-color:var(--ac)}
+.pn{display:none}.pn.on{display:block}
+label{display:block;font-size:13.5px;color:var(--fr);margin:6px 0 2px}
+input[type=number],input[type=text],select,textarea{width:100%;padding:5px 7px;border:1px solid var(--l);border-radius:7px;font:inherit;font-size:14px;background:#fff}
+.lin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.peca{border:1px solid var(--l);border-radius:10px;padding:8px;margin:8px 0;background:#fbfaf7}
+.peca b{font-size:14px}.peca .x{float:right;cursor:pointer;color:var(--er)}
+canvas.des{border:1px dashed var(--fr);border-radius:8px;background:#fff;cursor:crosshair;max-width:100%}
+.msg{font-size:13.5px;color:var(--fr);margin-top:8px;white-space:pre-wrap}.erro{color:var(--er)}
+a{color:var(--ac)}h3{font-size:15px;margin:12px 0 4px}
+.tela{display:none;height:calc(100% - 52px)}.tela.on{display:grid}
+#tela-modelar{grid-template-columns:300px 1fr 270px}#tela-puxar{grid-template-columns:250px 1fr}
+.bg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:2px solid #e6ddd0;border-radius:16px;background:#fffaf3;cursor:pointer;font:inherit;font-size:14px;color:#4a4640}.bg b{font-size:26px;line-height:1}.bg.on{border-color:#e0866a;background:#fde9df}
+.gradeG{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msgPux{position:absolute;left:8px;right:8px;bottom:8px;background:#fffaf3e6;border:1px solid #e6ddd0;border-radius:12px;padding:8px 12px;font-size:14px;z-index:2}#tela-preparar{grid-template-columns:330px 1fr 260px}
+.painel{overflow:auto;padding:10px 12px;background:var(--p);border-right:1px solid var(--l)}.painel.dir{border-right:0;border-left:1px solid var(--l)}
+.painel h3{margin:10px 0 4px;font-size:14px;color:#454750}
+.vista{position:relative}.vista>div.vv{position:absolute;inset:0}
+.barra{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;z-index:2}
+.barra .sep{width:10px}
+.ferr{display:grid;grid-template-columns:1fr 1fr;gap:4px}.ferr .bt{font-size:13px;padding:5px 6px;text-align:left}
+details{border:1px solid var(--l);border-radius:8px;padding:4px 8px;margin:4px 0;background:#fbfaf7}details summary{cursor:pointer;font-size:13.5px}
+details .lin{grid-template-columns:1fr 1fr}
+.cam{margin:6px 0}.cam b{font-size:13px;color:#5b5d66}.pec{display:block;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:13.5px}.pec.on{background:#e3ebf5}.pec small{color:var(--fr);margin-left:4px}
+.olho{cursor:pointer;margin-right:4px}
+.caixaSel{position:absolute;border:1px dashed #ffb040;background:#ffb04022;pointer-events:none;z-index:3}
+#msgMod,#msgPrep{position:absolute;left:8px;right:8px;bottom:8px;background:#ffffffe6;border:1px solid var(--l);border-radius:9px;padding:7px 10px;font-size:13.5px;white-space:pre-wrap;z-index:2;max-height:30%;overflow:auto}
+.dica{font-size:12.5px;color:var(--fr)}
+kbd{border:1px solid #c9c4b8;border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:12px;background:#fff;color:#333}
+#topo .dirt{margin-left:auto;display:flex;gap:6px}
+#barraMod .dica{color:#e8e8e8}
+</style>
+<link rel="stylesheet" href="/tema.css"></head><body>
+<div id="topo"><h1>SCAN3D</h1>
+<button class="aba on" data-p="escanear" id="abaEscanear">📷 Escanear</button><button class="aba" data-p="puxar" id="abaPuxar">🖐️ Puxar (fácil)</button><button class="aba" data-p="blender" id="abaBlender">Modelar (estilo Blender)</button><button class="aba" data-p="modelar">Formas rápidas</button><button class="aba" data-p="foto">Foto → 3D</button>
+<button class="aba" data-p="video">Vídeo → 3D</button><button class="aba" data-p="linhas">Linhas e eixos</button><button class="aba" data-p="preparar" id="abaPreparar">Preparar e imprimir</button>
+<div class="dirt"><a class="bt" href="/tarefas.html" target="_blank" rel="noopener" title="Consultar a fila e repetir sessões interrompidas">Tarefas</a><a class="bt" href="/calibracao.html" target="_blank" rel="noopener" title="Consultar resultados históricos da calibração">Calibração</a><button class="bt" id="tourBt" title="Balões que mostram cada botão desta aba">❓ Tour desta aba</button><a class="bt" href="/manual.html" target="_blank" style="text-decoration:none">📘 Manual</a></div></div>
+
+<div class="tela" id="tela-modelar">
+ <div class="painel" id="pnFerr">
+  <h3>Adicionar peça</h3>
+  <div class="lin" style="grid-template-columns:2fr 1fr auto;gap:4px;align-items:end" id="blocoAdd"><select id="formaNova"><option value="cubo">Cubo</option><option value="esfera_uv">Esfera UV</option><option value="icoesfera">Icoesfera</option><option value="cilindro">Cilindro</option><option value="cone">Cone</option><option value="toro">Anel (toro)</option><option value="plano">Plano</option><option value="grade">Grade</option><option value="circulo">Círculo</option><option value="macaco">Macaco (teste)</option></select>
+   <input type="number" id="tamNova" value="40" title="tamanho (mm)"><button class="bt" id="addForma">+</button></div>
+  <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap" id="blocoAbrir"><label class="bt" style="margin:0;color:var(--t)">Abrir arquivo…<input type="file" id="arqMod" accept=".stl,.obj,.ply,.glb" hidden></label><button class="bt" id="trazerUltimo" title="Traz o último 3D feito nas abas Foto → 3D ou Vídeo → 3D">Trazer o último escaneado</button></div>
+  <h3>Ferramentas de malha <span class="dica">(modo Edição)</span></h3>
+  <div id="ferrEdicao">
+  <details open id="dExt"><summary><b>Extrudar</b> <kbd>E</kbd>: puxa a seleção e depois você arrasta</summary><label><input type="checkbox" id="extInd"> cada face separada (individual)</label><button class="bt" data-fe="extrudar">Extrudar</button></details>
+  <details><summary><b>Inset</b> <kbd>I</kbd>: face para dentro</summary><div class="lin"><div><label>Espessura</label><input type="number" id="insEsp" value="2"></div><div><label>Profundidade</label><input type="number" id="insProf" value="0"></div></div><label><input type="checkbox" id="insInd"> individual</label><button class="bt" data-fe="inset">Inset</button></details>
+  <details><summary><b>Chanfro / arredondar</b> <kbd>Ctrl+B</kbd></summary><div class="lin"><div><label>Largura</label><input type="number" id="bevLarg" value="2"></div><div><label>Segmentos</label><input type="number" id="bevSeg" value="3"></div></div><label>Perfil (0,5 = redondo)</label><input type="number" id="bevPerf" value="0.5" step="0.05"><button class="bt" data-fe="chanfro">Chanfrar</button></details>
+  <details><summary><b>Corte em laço</b> <kbd>Ctrl+R</kbd>: selecione 1 aresta</summary><label>Cortes</label><input type="number" id="loopN" value="1"><button class="bt" data-fe="loop">Cortar em laço</button></details>
+  <details><summary><b>Subdividir</b></summary><div class="lin"><div><label>Cortes</label><input type="number" id="subN" value="1"></div><div><label>Suavizar (0 a 1)</label><input type="number" id="subSuave" value="0" step="0.1"></div></div><button class="bt" data-fe="subdividir">Subdividir</button></details>
+  <details id="dFaca"><summary><b>Faca / cortar com plano</b></summary><div class="lin"><div><label>Plano perpendicular a</label><select id="facaEixo"><option value="x">X</option><option value="y" selected>Y (altura)</option><option value="z">Z</option></select></div><div><label>Posição (mm; vazio = meio)</label><input type="text" id="facaPos"></div></div>
+   <label>O que fazer</label><select id="facaModo"><option value="so_cortar">só cortar (cria arestas)</option><option value="tirar_frente">cortar e tirar o lado de cima/da frente</option><option value="tirar_tras">cortar e tirar o lado de baixo/de trás</option><option value="separar">cortar e separar em 2 peças</option></select><button class="bt" data-fe="faca">Cortar</button></details>
+  <details><summary><b>Espelhar</b></summary><select id="espEixo"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select><button class="bt" data-fe="espelhar">Espelhar</button></details>
+  <details><summary><b>Girar em volta (spin / torno)</b></summary><div class="lin"><div><label>Eixo</label><select id="spinEixo"><option value="y">Y</option><option value="x">X</option><option value="z">Z</option></select></div><div><label>Ângulo</label><input type="number" id="spinAng" value="360"></div></div><label>Passos</label><input type="number" id="spinPas" value="16"><label><input type="checkbox" id="spinDup"> duplicar em vez de extrudar</label><button class="bt" data-fe="girar">Girar</button></details>
+  <div class="ferr" style="margin-top:6px" id="blocoFerr"><button class="bt" data-fe="ponte" title="Liga dois laços de arestas">Ponte</button><button class="bt" data-fe="preencher" title="F: cria face com a seleção">Preencher <kbd>F</kbd></button>
+   <button class="bt" data-fe="mesclar">Mesclar <kbd>M</kbd></button><select id="mescModo"><option value="centro">no centro</option><option value="distancia">por distância</option></select>
+   <button class="bt" data-fe="apagar">Apagar <kbd>X</kbd></button><button class="bt" data-fe="dissolver">Dissolver</button>
+   <button class="bt" data-fe="suavizar">Suavizar</button><input type="number" id="suaVoltas" value="3" title="voltas">
+   <button class="bt" data-fe="duplicar">Duplicar <kbd>⇧D</kbd></button><button class="bt" data-fe="triangular">Triangular</button>
+   <button class="bt" data-fe="separar">Separar <kbd>P</kbd></button><select id="sepModo"><option value="selecao">a seleção</option><option value="soltos">pedaços soltos</option></select>
+   <button class="bt" data-fe="juntar">Juntar <kbd>Ctrl+J</kbd></button><button class="bt" data-fe="normais">Normais</button></div>
+   <label><input type="checkbox" id="normInv"> normais: inverter (senão recalcula para fora)</label>
+  </div>
+  <h3>Traçado (para seguir uma curva)</h3>
+  <div style="display:flex;gap:4px" id="blocoTrac"><button class="bt" id="tracBt">✏️ Desenhar traçado</button><button class="bt" id="tracLimpa">Limpar</button></div>
+  <p class="dica">Atalhos do Blender: <kbd>Tab</kbd> objeto/edição · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> vértice/aresta/face · <kbd>A</kbd> tudo · <kbd>B</kbd> caixa · <kbd>G</kbd> mover <kbd>R</kbd> girar <kbd>S</kbd> escalar (+<kbd>X</kbd><kbd>Y</kbd><kbd>Z</kbd>, número, <kbd>Enter</kbd>) · <kbd>O</kbd> proporcional (roda do mouse = raio) · <kbd>Ctrl+Z</kbd> desfazer.</p>
+ </div>
+ <div class="vista"><div class="vv" id="vm"></div>
+  <div class="barra" id="barraMod"><button class="bt on" data-modo="objeto">Objeto</button><button class="bt" data-modo="edicao">Edição <kbd>Tab</kbd></button><span class="sep"></span>
+   <button class="bt" data-sm="v" title="1">Vértice</button><button class="bt" data-sm="e" title="2">Aresta</button><button class="bt on" data-sm="f" title="3">Face</button><span class="sep"></span>
+   <button class="bt" id="propBt" title="O">Proporcional</button><span class="dica" id="raioProp">20 mm</span><span class="sep"></span>
+   <button class="bt" id="desf">↶ Desfazer</button><button class="bt" id="refz">↷ Refazer</button><span class="sep"></span>
+   <span class="dica" id="contSel"></span></div>
+  <div id="msgMod">Clique numa peça para ativar. Tab entra no modo Edição.</div>
+ </div>
+ <div class="painel dir" id="pnDir">
+  <h3>Peças e camadas</h3><div id="pecasLista"></div>
+  <label>Camada da peça ativa</label><input type="text" id="camadaPeca" placeholder="ex.: Casca, Tela, Pernas">
+  <button class="bt" id="apagarPeca" style="margin-top:4px">Apagar peça ativa</button>
+  <h3>Modificadores (do Blender)</h3>
+  <div id="blocoMod"><select id="modTipo"></select><div id="modParams"></div><select id="modCom" style="display:none"></select>
+  <p class="dica" id="dicaTrac" style="display:none">Desenhe o traçado antes (painel da esquerda).</p>
+  <button class="bt pri" id="modAplicar" style="margin-top:6px">Aplicar modificador</button></div>
+  <h3>Impressora 3D</h3>
+  <div id="blocoImp"><div class="lin" style="grid-template-columns:1fr 1fr"><select id="fmtImp"><option value="3mf">3MF</option><option value="stl">STL</option><option value="obj">OBJ</option><option value="ply">PLY</option></select><button class="bt" id="conferirImp">Conferir</button></div>
+  <button class="bt pri" id="enviarImp" style="margin-top:6px;width:100%">🖨️ Enviar para a impressora</button></div>
+  <p class="dica">Grava em E:\PROJETOS\SCAN3D\PARA_IMPRESSORA. Depois prepare e fatie na aba “Preparar e imprimir”.</p>
+ </div>
+</div>
+<div class="tela" id="tela-puxar">
+ <div class="painel" id="pnPux" style="background:#fbf6ef">
+  <h3>1. O que vou mexer?</h3>
+  <div style="display:flex;flex-direction:column;gap:6px" id="blocoPuxAbrir"><button class="bg" id="puxUltimo"><b>📷</b>Trazer o último escaneado</button><label class="bg" style="margin:0"><b>📂</b>Abrir um STL<input type="file" id="puxArq" accept=".stl" hidden></label></div>
+  <h3>2. Escolha a mãozinha</h3>
+  <div class="gradeG" id="blocoPuxFerr"><button class="bg on" data-pux="puxar"><b>🤏</b>Puxar</button><button class="bg" data-pux="empurrar"><b>👇</b>Empurrar</button>
+   <button class="bg" data-pux="alisar"><b>🧽</b>Alisar</button><button class="bg" data-pux="achatar"><b>📏</b>Deixar reto</button>
+   <button class="bg" data-pux="arrastar"><b>✊</b>Arrastar</button><button class="bg" data-pux="inflar"><b>🎈</b>Inflar</button></div>
+  <div id="blocoPuxTam"><h3>3. Tamanho e força</h3>
+  <label>Tamanho da mão: <span id="raioPuxN">12 mm</span></label><input type="range" id="raioPux" min="1" max="80" value="12" style="width:100%">
+  <label>Força</label><input type="range" id="forcaPux" min="0.1" max="1" step="0.05" value="0.5" style="width:100%">
+  <label style="margin-top:6px"><input type="checkbox" id="espPux" checked> espelho (mexe os dois lados igual)</label></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px" id="blocoPuxFim"><button class="bg" id="desfPux"><b>↶</b>Desfazer</button><button class="bg" id="imprimirPux" style="background:#e8f4ee;border-color:#a9d8c0"><b>🖨️</b>Pronto! Preparar e imprimir</button><button class="bt" id="baixarPux">Baixar STL</button></div>
+ </div>
+ <div class="vista"><div class="vv" id="vpux"></div><div id="msgPux">Traga o último escaneado ou abra um STL. Botão esquerdo = mãozinha; direito = girar; rodinha = zoom.</div></div>
+</div>
+<div class="tela" id="tela-preparar">
+ <div class="painel" id="pnPrep">
+  <h3>Impressora</h3><select id="perfilImp" data-aj="perfil" style="width:100%;margin-bottom:6px"><option value="blu3_direct">TwoTrees BLU-3 V2 i3 · extrusora no bico (a sua)</option><option value="blu3_bowden">TwoTrees BLU-3 V2 i3 · Bowden (tubo)</option><option value="">Outra impressora (genérica)</option></select>
+  <small id="perfilDica" class="dica">Números do perfil já testado na sua impressora. Trocar aqui preenche tudo abaixo; o que você mudar depois vale.</small>
+  <h3>Mesa da impressora (mm)</h3><div class="lin" id="blocoMesa"><div><label>X</label><input type="number" id="mesaX" value="220"></div><div><label>Y</label><input type="number" id="mesaY" value="220"></div><div><label>Altura</label><input type="number" id="mesaZ" value="250"></div></div>
+  <h3>Camadas e paredes</h3>
+  <div class="lin"><div><label>Camada (mm)</label><input type="number" data-aj="altura_camada" value="0.2" step="0.04"></div><div><label>1ª camada</label><input type="number" data-aj="primeira_camada" value="0.24" step="0.02"></div><div><label>Linha (mm)</label><input type="number" data-aj="largura_linha" value="0.42" step="0.02"></div></div>
+  <div class="lin"><div><label>Paredes</label><input type="number" data-aj="paredes" value="2"></div><div><label>Topo</label><input type="number" data-aj="camadas_topo" value="4"></div><div><label>Base</label><input type="number" data-aj="camadas_base" value="3"></div></div>
+  <h3>Estrutura interna (preenchimento)</h3>
+  <div class="lin" style="grid-template-columns:1fr 1fr" id="blocoInfill"><div><label>Densidade (%)</label><input type="number" data-aj="preenchimento" value="15"></div><div><label>Padrão</label><select data-aj="padrao"><option value="giroide">giroide</option><option value="grade">grade</option><option value="linhas">linhas</option><option value="triangulos">triângulos</option><option value="colmeia">colmeia</option><option value="concentrico">concêntrico</option></select></div></div>
+  <h3>Suportes e aderência</h3>
+  <div id="blocoSup"><label><input type="checkbox" data-aj="suporte"> suportes automáticos</label>
+  <div class="lin"><div><label>Ângulo (°)</label><input type="number" data-aj="angulo_suporte" value="50"></div><div><label>Densidade (%)</label><input type="number" data-aj="densidade_suporte" value="15"></div><div><label>Folga (mm)</label><input type="number" data-aj="folga_suporte" value="0.2" step="0.05"></div></div>
+  <label><input type="checkbox" data-aj="saia" checked> saia (linha em volta)</label><label>Aba / brim (mm)</label><input type="number" data-aj="aba" value="0"></div>
+  <h3>Material e velocidade</h3>
+  <div class="lin"><div><label>Bico (°C)</label><input type="number" data-aj="temp_bico" value="210"></div><div><label>Mesa (°C)</label><input type="number" data-aj="temp_mesa" value="60"></div><div><label>Parede (mm/s)</label><input type="number" data-aj="vel_parede" value="40"></div></div>
+  <div class="lin"><div><label>Preench. (mm/s)</label><input type="number" data-aj="vel_preenchimento" value="60"></div><div><label>Viagem (mm/s)</label><input type="number" data-aj="vel_viagem" value="150"></div><div><label>Filamento (mm)</label><input type="number" data-aj="filamento" value="1.75" step="0.1"></div></div>
+  <h3>Fio que escorre e 1ª camada</h3>
+  <div class="lin"><div><label>Retração (mm)</label><input type="number" data-aj="retracao" value="1.5" step="0.5"></div><div><label>Vel. retração</label><input type="number" data-aj="vel_retracao" value="35"></div><div><label>Salto em Z (mm)</label><input type="number" data-aj="salto_z" value="0.2" step="0.1"></div></div>
+  <div class="lin"><div><label>Parede de fora</label><input type="number" data-aj="vel_externa" value="25"></div><div><label>1ª camada (mm/s)</label><input type="number" data-aj="vel_primeira" value="20"></div><div><label>Bico 1ª camada</label><input type="number" data-aj="temp_bico_primeira" value="205"></div></div>
+  <label><input type="checkbox" data-aj="purga" checked> purga na borda antes de começar (limpa o bico)</label>
+  <h3>Acabamento das paredes</h3>
+  <div class="lin"><div><label>Costura (onde a volta começa)</label><select data-aj="costura"><option value="atras" selected>atrás, alinhada (marca escondida)</option><option value="solta">solta</option></select></div></div>
+  <label><input type="checkbox" data-aj="preencher_vaos" checked> preencher vãos (parede fina e fresta entre paredes ganham uma linha no meio)</label>
+  <label><input type="checkbox" data-aj="pontes" checked> pontes (miolo sobre o vazio: linhas na direção que apoia nas duas pontas, fio mais grosso e mais devagar)</label>
+  <button class="bt pri" id="fatiarBt" style="margin-top:10px;width:100%">✂️ Fatiar</button>
+ </div>
+ <div class="vista"><div class="vv" id="vp"></div>
+  <div class="barra" id="barraPrep"><input type="range" id="camSlider" min="0" max="0" value="0" disabled style="width:40%"><span id="camZ" class="dica"></span>
+   <label style="margin:0"><input type="checkbox" id="mostra0" checked> paredes</label><label style="margin:0"><input type="checkbox" id="mostra1" checked> sólido</label><label style="margin:0"><input type="checkbox" id="mostra2" checked> preenchimento</label><label style="margin:0"><input type="checkbox" id="mostra3" checked> suporte</label><label style="margin:0"><input type="checkbox" id="mostra4" checked> saia</label><label style="margin:0"><input type="checkbox" id="mostra5" checked> aba</label></div>
+  <div id="msgPrep">Marque as peças e clique em Fatiar.</div>
+ </div>
+ <div class="painel dir">
+  <h3>Peças na mesa (por camada)</h3><div id="prepPecas"></div><p class="dica" id="tamPrep"></p>
+  <button class="bt" id="recarregarPrep">Recarregar do Modelar</button>
+  <h3>Cortar e separar</h3>
+  <div id="blocoCortar"><label>Cortar na altura (mm a partir da base)</label><div class="lin" style="grid-template-columns:1fr auto"><input type="number" id="altCorte" value="20"><button class="bt" id="cortarAlt">Cortar</button></div>
+  <button class="bt" id="separarSoltos" style="margin-top:4px">Separar pedaços soltos</button></div>
+  <h3>Posição</h3><button class="bt" id="deitar">Deitar 90°</button>
+  <div class="lin" style="grid-template-columns:1fr auto;margin-top:4px"><input type="number" id="escPct" value="100" title="%"><button class="bt" id="escalaPrep">Escala %</button></div>
+ </div>
+</div>
+<div id="corpo"><div id="lado">
+
+<div class="pn on" id="p-escanear">
+ <div><b>Escanear um objeto de verdade.</b> Mande fotos, vídeos ou os dois, de vários lados. Cada foto ou vídeo a mais deixa o 3D mais justo e mais fino. Dê a medida real (ou a que você acha) para sair no tamanho certo.</div>
+ <div id="blocoEntradas"><label>Fotos do objeto (várias de uma vez)</label><input type="file" id="arqE" accept="image/*" multiple>
+ <label>Vídeos ou pastas do PC (um caminho por linha)</label><textarea id="camE" rows="2" placeholder="E:\videos\robo.mp4&#10;E:\fotos\robo"></textarea>
+ <div class="dica" id="contE">Nada escolhido ainda.</div></div>
+ <div id="blocoMedidas"><label>Medidas reais (só preencha o que souber; pode ser chute)</label>
+ <div class="lin"><div><label>Altura (mm)</label><input type="number" id="altE" placeholder="ex.: 187"></div><div><label>Largura (mm)</label><input type="number" id="larE"></div><div><label>Profundidade (mm)</label><input type="number" id="proE"></div></div></div>
+ <label id="blocoRetif"><input type="checkbox" id="retE" checked> deixar retas as faces que são retas (caixas, tampas, telas)</label>
+ <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap" id="blocoBotoesE"><button class="bt pri" id="gerarE">Escanear</button><button class="bt" id="maisE" disabled title="Junta as fotos/vídeos novos com os de antes e escaneia de novo">➕ Acrescentar e escanear de novo</button><button class="bt" id="novoE">Começar outro objeto</button></div>
+ <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap" id="blocoEnviarE"><button class="bt" id="paraModelarE" disabled>Abrir no Modelar</button><button class="bt" id="paraPrepararE" disabled>🖨️ Preparar e imprimir</button><button class="bt" id="nuvemE" disabled>Mostrar pontos achados</button></div>
+ <div class="msg" id="msgE"></div>
+</div>
+<div class="pn" id="p-modelar">
+ <div>Juntar formas como no Paint 3D. Medidas em mm (Y para cima, Z para a frente).</div>
+ <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">
+  <button class="bt" data-f="caixa">+ Caixa</button><button class="bt" data-f="esfera">+ Esfera</button><button class="bt" data-f="cilindro">+ Cilindro</button>
+  <button class="bt" data-f="capsula">+ Cápsula</button><button class="bt" data-f="toro">+ Anel</button><button class="bt" data-f="cone">+ Cone</button></div>
+ <h3>Desenho → 3D</h3><div class="msg" style="margin-top:0">Desenhe um contorno fechado (arraste) e escolha inflar ou extrudar.</div>
+ <canvas class="des" id="des" width="360" height="240"></canvas>
+ <div style="display:flex;gap:4px;margin-top:4px"><button class="bt" id="desInf">+ Inflar desenho</button><button class="bt" id="desExt">+ Extrudar desenho</button><button class="bt" id="desLimpa">Limpar</button></div>
+ <div id="pecas"></div>
+ <div class="lin" style="margin-top:6px"><div><label>Oco (parede mm, 0 = maciço)</label><input type="number" id="oco" value="0" step="0.2" min="0"></div>
+ <div><label>Espelhar esq./dir.</label><select id="esp"><option value="0">não</option><option value="1">sim</option></select></div>
+ <div><label>Detalhe (grade)</label><input type="number" id="resM" value="112" min="32" max="200"></div></div>
+ <div style="margin-top:10px"><button class="bt pri" id="gerarM">Gerar 3D</button> <button class="bt" id="salvarR">Baixar receita</button></div>
+ <div class="msg" id="msgM"></div>
+</div>
+
+<div class="pn" id="p-foto">
+ <div>Escolha a foto. Se o fundo for bagunçado, arraste uma caixa em volta do objeto (ou clique nele).</div>
+ <input type="file" id="arqF" accept="image/*" style="margin:8px 0">
+ <canvas class="des" id="cvF" width="380" height="280"></canvas>
+ <div class="lin"><div><label>Ângulo (yaw °)</label><input type="number" id="yawF" value="0"></div><div><label>Inclinação (°)</label><input type="number" id="pitF" value="10"></div>
+ <div><label>Altura real (mm)</label><input type="number" id="altF" value="100"></div></div>
+ <h3>Segunda foto (opcional, outro lado)</h3>
+ <input type="file" id="arqF2" accept="image/*"><div class="lin"><div><label>Ângulo dela</label><input type="number" id="yawF2" value="90"></div><div><label>Inclinação</label><input type="number" id="pitF2" value="10"></div><div><label>Detalhe</label><input type="number" id="resF" value="112"></div></div>
+ <div style="margin-top:10px"><button class="bt pri" id="gerarF">Fazer o 3D</button> <button class="bt" id="gerarFIA" title="Motor 3D aberto, offline (E:\MOTOR_3D_ABERTO). Usa a mesma caixa/clique. Leva 1 a 4 minutos.">Fazer o 3D com IA local</button></div>
+ <img id="recF" style="max-width:100%;margin-top:8px;border-radius:8px" hidden>
+ <div class="msg" id="msgF"></div>
+</div>
+
+<div class="pn" id="p-video">
+ <div>Vídeo do robô girando (ou a câmera girando em volta), ou uma pasta de quadros.</div>
+ <label>Caminho do vídeo ou da pasta</label><input type="text" id="camV" placeholder="E:\videos\robo.mp4">
+ <div class="lin"><div><label>Altura real (mm)</label><input type="number" id="altV" value="100"></div><div><label>Volta (° no vídeo, vazio = achar)</label><input type="text" id="volV"></div><div><label>Inclinação (°)</label><input type="number" id="pitV" value="10"></div></div>
+ <label>Caixa no 1º quadro: x, y, largura, altura (vazio = achar sozinho)</label><input type="text" id="cxV" placeholder="120,40,300,320">
+ <div class="lin"><div><label>Quadros-chave</label><input type="number" id="chV" value="12"></div><div><label>Pular quadros</label><input type="number" id="psV" value="1"></div><div><label>Detalhe</label><input type="number" id="resV" value="112"></div></div>
+ <div style="margin-top:10px"><button class="bt pri" id="gerarV">Escanear</button></div>
+ <div class="msg" id="msgV"></div>
+</div>
+
+<div class="pn" id="p-linhas">
+ <div>Mostra as retas, os 3 eixos (pontos de fuga), círculos/elipses (rodas, olhos, arcos) e o eixo de espelho.</div>
+ <input type="file" id="arqL" accept="image/*" style="margin:8px 0"><button class="bt pri" id="gerarL">Analisar</button>
+ <img id="imgL" style="max-width:100%;margin-top:8px;border-radius:8px" hidden>
+ <div class="msg" id="msgL"></div>
+</div>
+
+</div><div id="vis"><div id="v"></div>
+<div id="vbar"><button class="bt on" data-m="cor">Cor</button><button class="bt" data-m="ev">Evidência</button><button class="bt" data-m="fio">Malha</button>
+<button class="bt" data-y="0">Frente</button><button class="bt" data-y="90">Lado</button><button class="bt" data-y="180">Costas</button><button class="bt" data-y="35">3/4</button><button class="bt" data-y="top">Topo</button><button class="bt" id="gira">Girar</button></div>
+<div id="info">Nada gerado ainda. <span style="color:#46aa5a">■</span> observado <span style="color:#e6aa3c">■</span> inferido (espelho) <span style="color:#d25050">■</span> desconhecido</div>
+</div></div>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+<script type="module" src="modelar.js"></script>
+<script type="module" src="preparar.js"></script>
+<script type="module" src="puxar.js"></script>
+<script src="tour.js"></script>
+</body></html>

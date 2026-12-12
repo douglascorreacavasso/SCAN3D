@@ -1,0 +1,66 @@
+<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>Manual do SCAN3D</title><style>body{max-width:900px;margin:20px auto;padding:0 16px;font:16px/1.55 Segoe UI,sans-serif;background:#f4f2ee;color:#2f3036}table{border-collapse:collapse;width:100%;margin:8px 0;background:#fff}td,th{border:1px solid #dcd8d0;padding:6px 8px;vertical-align:top;text-align:left}th{background:#ece8df}code{background:#ece8df;padding:1px 4px;border-radius:4px}h1{font-size:24px}h2{font-size:19px;margin-top:22px}</style></head><body><h1>Manual do SCAN3D / Impressora 3D</h1>
+<p><i>Escrito pelo Claude em 01/12/2026. Abra o programa pelo atalho <b>SCAN3D</b> na Área de Trabalho (ou <code>E:\PROJETOS\SCAN3D\INICIAR_SCAN3D.bat</code>). Em cada aba, o botão <b>❓ Tour desta aba</b> mostra balões apontando cada controle.</i></p>
+<h2>O caminho de sempre</h2>
+<p>• <b>Escanear o objeto de verdade</b> (aba <i>📷 Escanear</i>, a principal) ou fazer a peça do zero (<i>Modelar (estilo Blender)</i>, <i>Formas rápidas</i>).</p>
+<p>• <b>Acertar a malha</b>: aba <i>Modelar (estilo Blender)</i>.</p>
+<p>• <b>Enviar para a impressora</b>: botão 🖨️ no painel da direita do Modelar (grava 3MF, STL, OBJ ou PLY em <code>E:\PROJETOS\SCAN3D\PARA_IMPRESSORA</code>).</p>
+<p>• <b>Preparar e fatiar</b>: aba <i>Preparar e imprimir</i> → <i>Fatiar</i> → o G-code sai na mesma pasta.</p>
+<h2>Modelar (estilo Blender)</h2>
+<p>O Blender 2.93 trabalha por trás, sem janela: as ferramentas são as dele.</p>
+<table>
+<tr><th>O quê</th><th>Como</th></tr>
+<tr><td>Adicionar peça</td><td>painel da esquerda: forma + tamanho (mm) + <b>+</b>. Ou <i>Abrir arquivo…</i> (STL, OBJ, PLY, GLB) ou <i>Trazer o último escaneado</i></td></tr>
+<tr><td>Modo Objeto / Edição</td><td>barra de cima, ou a tecla <b>Tab</b></td></tr>
+<tr><td>Selecionar</td><td>clique (Shift soma ou tira) · <b>A</b> tudo/nada · <b>B</b> caixa · <b>1/2/3</b> vértice/aresta/face</td></tr>
+<tr><td>Mover, girar, escalar</td><td><b>G</b>, <b>R</b>, <b>S</b> · depois <b>X/Y/Z</b> trava o eixo · digite um número para a medida exata · <b>Enter</b> ou clique confirma · <b>Esc</b> ou botão direito cancela</td></tr>
+<tr><td>Edição proporcional</td><td><b>O</b> liga e desliga · roda do mouse durante o G/R/S muda o raio</td></tr>
+<tr><td>Extrudar</td><td><b>E</b> (ou o botão): puxa a seleção e você arrasta na direção da face</td></tr>
+<tr><td>Inset</td><td><b>I</b>: face para dentro (espessura e profundidade)</td></tr>
+<tr><td>Chanfro / arredondar</td><td><b>Ctrl+B</b>: largura, segmentos, perfil</td></tr>
+<tr><td>Corte em laço</td><td><b>Ctrl+R</b> com uma aresta selecionada: cortes</td></tr>
+<tr><td>Subdividir</td><td>cortes e suavizar</td></tr>
+<tr><td>Faca / cortar com plano</td><td>eixo, posição, e se só corta, tira um lado ou separa em 2 peças</td></tr>
+<tr><td>Espelhar</td><td>eixo X, Y ou Z</td></tr>
+<tr><td>Girar em volta (spin / torno)</td><td>eixo, ângulo, passos</td></tr>
+<tr><td>Ponte, Preencher (<b>F</b>), Mesclar (<b>M</b>), Apagar (<b>X</b>), Dissolver, Suavizar, Duplicar (<b>Shift+D</b>), Separar (<b>P</b>), Juntar (<b>Ctrl+J</b>), Normais, Triangular</td><td>botões do painel</td></tr>
+<tr><td>Seguir um traçado</td><td><i>Desenhar traçado</i>, clique no chão para pôr os pontos, depois o modificador <b>seguir traçado</b></td></tr>
+<tr><td>Modificadores</td><td>subdivisão, espessura, matriz, espelho, chanfro, booleano (cortar/juntar/interseção com outra peça), remesh, reduzir, dobrar/torcer/afunilar/esticar, seguir traçado, parafuso, suavizar, suavizar corretivo, esferizar, onda, triangular, soldar, deslocar, casca de arame, separar bordas</td></tr>
+<tr><td>Peças e camadas</td><td>painel da direita: clique ativa, clique duplo renomeia, 👁 esconde, campo <i>Camada</i> agrupa (Casca, Tela, Pernas...)</td></tr>
+<tr><td>Ver tudo</td><td><b>Home</b> enquadra todas as peças · roda do mouse aproxima · arrastar gira a vista (clique sem arrastar seleciona)</td></tr>
+<tr><td>Desfazer / Refazer</td><td><b>Ctrl+Z</b> / <b>Ctrl+Shift+Z</b> (40 passos)</td></tr>
+<tr><td>Conferir</td><td>diz se a peça está fechada (sem buraco nem aresta solta)</td></tr>
+</table>
+<h2>Preparar e imprimir</h2>
+<table>
+<tr><th>O quê</th><th>Como</th></tr>
+<tr><td>Mesa</td><td>tamanho X, Y e altura da sua impressora</td></tr>
+<tr><td>Peças</td><td>marque quais vão para a mesa; <i>Recarregar do Modelar</i> pega mudanças</td></tr>
+<tr><td>Cortar e separar</td><td>cortar numa altura (vira 2 peças) · separar pedaços soltos · deitar 90° · escala %</td></tr>
+<tr><td>Camadas e paredes</td><td>altura da camada, primeira camada, largura da linha, paredes, camadas de topo e base</td></tr>
+<tr><td>Estrutura interna</td><td>densidade (%) e padrão: giroide, grade, linhas, triângulos, colmeia, concêntrico</td></tr>
+<tr><td>Suportes e aderência</td><td>suportes automáticos (ângulo, densidade, folga), saia, aba (brim)</td></tr>
+<tr><td>Material e velocidade</td><td>temperaturas, velocidades, diâmetro do filamento</td></tr>
+<tr><td>Fatiar</td><td>gera o G-code e diz camadas, filamento (m e g) e tempo estimado; a régua mostra camada por camada</td></tr>
+</table>
+<p><b>Limites do fatiador (honesto):</b> é um fatiador básico próprio. Não tem suporte em árvore, costura escondida, aceleração/avanço de pressão, várias cores nem perfil de cada impressora do mercado. Para peça importante, confira a prévia ou abra o 3MF no PrusaSlicer/OrcaSlicer/Cura.</p>
+<h2>📷 Escanear (a aba principal)</h2>
+<p>Transforma <b>fotos, vídeos ou os dois</b> de um objeto de verdade num 3D fechado, pronto para imprimir.</p>
+<table><tr><th>Passo</th><th>O que fazer</th></tr>
+<tr><td>1. Fotos e vídeos</td><td>Escolha várias fotos de uma vez (dê a volta no objeto; de cima também ajuda). Vídeo ou pasta do PC: cole o caminho, um por linha.</td></tr>
+<tr><td>2. Medidas</td><td>Altura, largura ou profundidade, medida ou no chute. Dá o tamanho certo. Sem medida ele supõe 100 mm de altura e avisa.</td></tr>
+<tr><td>3. Faces retas</td><td>Deixe marcado para caixas, tampas e telas: endireita as faces que saem onduladas.</td></tr>
+<tr><td>4. Escanear</td><td>Acha de onde cada foto foi tirada, esculpe o objeto e mostra o 3D. Verde = visto; vermelho = nenhuma foto viu.</td></tr>
+<tr><td>5. ➕ Acrescentar</td><td>Mais fotos ou vídeos: junta com os de antes e refaz mais fino.</td></tr>
+<tr><td>6. Seguir</td><td><b>Abrir no Modelar</b> para puxar ou consertar, ou <b>🖨️ Preparar e imprimir</b>.</td></tr></table>
+<p><b>Funciona melhor</b> com objeto parado, fundo liso, boa luz e 20 a 40 fotos. <b>Objeto liso ou brilhante</b> não deixa as fotos casarem: use vídeo girando ou ponha marcas (fita crepe, adesivos). Cavidades fundas a escultura por silhuetas não alcança.</p>
+<h2>🖐️ Puxar (fácil)</h2>
+<p>Massinha para o objeto escaneado, no jeito do XODÓ: <b>Trazer o último escaneado</b> (ou abrir um STL), escolher a mãozinha e passar com o <b>botão esquerdo</b>. Botão direito gira, rodinha aproxima.</p>
+<p>• <b>Puxar / Empurrar</b>: para fora ou para dentro · <b>Alisar</b>: tira caroço · <b>Deixar reto</b>: achata a parte tocada · <b>Arrastar</b>: leva um pedaço com o mouse · <b>Inflar</b>: engorda.</p>
+<p>• <b>Tamanho da mão</b>, <b>força</b> e <b>espelho</b> (os dois lados iguais). <b>Desfazer</b> guarda 30 passos. <b>Pronto! Preparar e imprimir</b> leva direto para a impressora.</p>
+<h3>As outras abas de escanear</h3>
+<p>• <b>Foto → 3D</b>: foto + caixa ou clique (fundo bagunçado) + ângulo e altura real. O que a foto não mostra é chute e aparece em vermelho no modo <i>Evidência</i>.</p>
+<p>• <b>Vídeo → 3D</b>: vídeo do objeto <b>parado num prato que gira</b> (ou você andando em volta com o celular à mesma distância). Robô andando ou câmera solta não serve.</p>
+<p>• <b>Linhas e eixos</b>: retas, os 3 eixos da foto, círculos (rodas, olhos) e o eixo de espelho.</p>
+<h2>Onde ficam as coisas</h2>
+<p>• Programa: <code>E:\PROJETOS\SCAN3D\PROGRAMA</code> · arquivos para a impressora: <code>E:\PROJETOS\SCAN3D\PARA_IMPRESSORA</code> · resultados das abas: <code>PROGRAMA\SAIDA\app</code>.</p>
+<p>• Aprendizado (grafo GEP, regras, fórmulas e receitas): <code>E:\NERAEL_GEP\scan3d.gep.sqlite</code>.</p></body></html>
