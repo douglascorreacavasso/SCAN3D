@@ -424,14 +424,19 @@ class Cena:
         return len(tira)
 
 
-def achar_cameras(fotos, ao_progredir=None, foco_rel=0.9, foco_livre=None):
+def achar_cameras(fotos, ao_progredir=None, foco_rel=0.9, foco_livre=None, cache=None):
     """Pontos -> casamentos -> câmeras + nuvem esparsa. Devolve (Cena, relatório).
     foco_livre: False = foco fixo no chute; "fim" = fixo enquanto as câmeras entram e solto no ajuste final; True = sempre solto."""
     foco_livre = os.environ.get("SCAN3D_FOCO", "fim") if foco_livre is None else foco_livre
     foco_livre = {"sim": True, "nao": False}.get(foco_livre, foco_livre)
     log = ao_progredir or (lambda s: None)
     t0 = time.time()
-    caracteristicas(fotos)
+    estat_cache = None
+    if cache is None:
+        caracteristicas(fotos)
+    else:
+        estat_cache = cache.aplicar(fotos, caracteristicas)
+        log('RootSIFT: %d imagens reutilizadas, %d calculadas' % (estat_cache['reutilizadas'], estat_cache['calculadas']))
     log("pontos marcantes: %s por foto (mediana)" % int(np.median([len(f.kp) for f in fotos])))
     cas = casar_todos(fotos, log)
     log("pares de fotos que casaram: %d" % len(cas))
@@ -468,6 +473,8 @@ def achar_cameras(fotos, ao_progredir=None, foco_rel=0.9, foco_livre=None):
     rel = dict(fotos=len(fotos), fotos_com_camera=len(regs), fora=[f.nome for f in fotos if not f.registrada],
                pares_casados=len(cas), trilhas=len(trs), pontos_3d=len(cena.X), ajuste=aj2 or aj,
                focos_px={g: round(v, 1) for g, v in cena.focos.items()}, segundos=round(time.time() - t0, 1))
+    if estat_cache is not None:
+        rel['cache_sift'] = estat_cache
     return cena, rel
 
 
@@ -736,7 +743,7 @@ def nuvem_em_mm(cena, malha_v_min_y=0.0):
     return P.astype(np.float32)
 
 
-def escanear(fotos=(), videos=(), medidas=None, pasta_saida=None, res=None, ao_progredir=None, nome="escaneado"):
+def escanear(fotos=(), videos=(), medidas=None, pasta_saida=None, res=None, ao_progredir=None, nome="escaneado", cache_dir=None):
     """Tudo de uma vez: entradas -> câmeras -> forma -> arquivos. fotos/videos no formato de preparar_entradas."""
     log = ao_progredir or (lambda s: None)
     t0 = time.time()
@@ -744,7 +751,14 @@ def escanear(fotos=(), videos=(), medidas=None, pasta_saida=None, res=None, ao_p
     if len(lista) < 3:
         raise ValueError("preciso de pelo menos 3 imagens do objeto (fotos ou quadros de vídeo) com ângulos diferentes")
     log("%d imagens recortadas; achando a câmera de cada uma" % len(lista))
-    cena, rel_cam = achar_cameras(lista, log)
+    cache = None
+    if cache_dir is not None:
+        import hashlib
+        from pathlib import Path
+        from qualidade.checkpoints import CacheSIFT
+        versao = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        cache = CacheSIFT(cache_dir, versao + ':' + cv2.__version__ + ':' + np.__version__)
+    cena, rel_cam = achar_cameras(lista, log, cache=cache)
     malha, rel = reconstruir(cena, medidas, res, log, nome)
     rel["cameras"] = rel_cam
     rel["vistas"] = [dict(nome=f.nome, grupo=f.grupo, camera=f.registrada, confianca_recorte=round(f.confianca, 2)) for f in lista]

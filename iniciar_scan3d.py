@@ -19,7 +19,7 @@ NUCLEO = ('__init__', '_blender_dentro', 'aprendizado', 'blender', 'blender_serv
 
 
 def pendencias(raiz=ROOT, localizar=importlib.util.find_spec):
-    arquivos = ['app/servidor.py', 'app/web/index.html', 'app/web/vendor/three/three.module.min.js', 'qualidade/calibracao.py', 'qualidade/sessao.py', 'qualidade/fila.py']
+    arquivos = ['app/servidor.py', 'app/web/index.html', 'app/web/vendor/three/three.module.min.js', 'qualidade/calibracao.py', 'qualidade/sessao.py', 'qualidade/fila.py', 'qualidade/checkpoints.py']
     arquivos += [f'scan3d/{nome}.py' for nome in NUCLEO]
     faltam = [p for p in arquivos if not (raiz / p).is_file()]
     faltam += [f'dependência: {m}' for m in MODULOS if localizar(m) is None]

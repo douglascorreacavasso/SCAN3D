@@ -2,6 +2,12 @@
 
 Autor: Douglas Corrêa Cavasso. | 2026-12-12
 
+## Lote 06 — P0: checkpoints de características visuais (12/12/2026)
+
+Novo cache local opcional de pontos e descritores RootSIFT em NPZ sem pickle. Identidade SHA-256 por pixels, máscara, parâmetros e versão do motor/OpenCV/NumPy. Resultados validados por formato, dimensões e finitude; gravação atômica; limite de admissão de 256 MiB em um executor (sem limpeza automática). A fotogrametria original chama a mesma função de extração apenas para imagens não encontradas no cache; continua recalculando correspondências, poses, reconstrução e segmentação. Contadores de reutilização no relatório de câmeras. Servidor do ZIP habilita DADOS/cache_sift. Chamadores antigos continuam sem cache por padrão.
+
+Testes locais: 26 aprovados (5 novos, com OpenCV SIFT real em imagens sintéticas e verificação de igualdade exata dos descritores reaproveitados; 21 regressões, incluindo HTTP com motores simulados). O teste de extração reproduz a rotina RootSIFT original; não executa o pacote completo do GitHub. A integração do motor publicado e a qualidade geométrica em objetos reais não foram executadas. Sem benchmark representativo, sem validação de GPU, sem retomada de poses ou de reconstrução. Cache descartável, não equivale a backup de projeto. Servidor/interface continuam no ZIP complementar; nenhum arquivo histórico ou dado pessoal publicado.
+
 ## Lote 05 — P0: fila persistente (12/12/2026)
 
 Novo módulo qualidade/fila.py com SQLite, até oito tarefas admitidas, um executor de vídeo/escaneamento por processo, registro de estado e das últimas 100 mensagens, resultado persistido e histórico de 50 tarefas. Interrupções detectadas na abertura do banco são marcadas como erro/interrompida, nunca como concluídas. Não há retomada do ponto algorítmico nem reinício automático. A integração local do servidor usa /api/tarefas, /api/tarefa, bloqueio de admissão antes de adicionar entradas, e nova página Tarefas com repetição explícita de sessões a partir das entradas salvas. Vídeos externos precisam continuar disponíveis.
