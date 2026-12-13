@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCAN3D · só no computador</title>
+<meta name="theme-color" content="#232427">
+<link rel="icon" href="icone.svg">
+<style>
+  :root{
+    --fundo:#232427; --fundo2:#2c2d31; --texto:#dedfe3; --fraco:#a9abb2;
+    --acento:#e2884f; --acento2:#e2884f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 80% at 50% 0%, #2c2d31 0%, transparent 60%),
+      linear-gradient(165deg, #232427 0%, #2c2d31 100%);
+    color:var(--texto);
+    font:16px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .cartao{
+    width:min(560px,100%);
+    padding:34px 30px 28px;
+    border-radius:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:blur(14px) saturate(120%);
+    -webkit-backdrop-filter:blur(14px) saturate(120%);
+    animation:entrar .5s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .selo{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 12px;border-radius:999px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+    color:var(--acento);
+    background:color-mix(in srgb, var(--acento) 14%, transparent);
+    border:1px solid color-mix(in srgb, var(--acento) 38%, transparent);
+  }
+  .selo svg{width:14px;height:14px;flex:none}
+  h1{
+    margin:20px 0 10px;font-size:clamp(22px,5.2vw,30px);line-height:1.25;font-weight:700;
+    letter-spacing:-.01em;
+  }
+  p{margin:0 0 14px;color:var(--texto);opacity:.92}
+  .fraco{color:var(--fraco);font-size:15px}
+  .linha{
+    height:1px;margin:22px 0 18px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+  }
+  .pe{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    font-size:13.5px;color:var(--fraco);
+  }
+  .pe b{color:var(--texto);font-weight:600}
+  .monitor{
+    width:64px;height:64px;margin-bottom:6px;border-radius:16px;display:grid;place-items:center;
+    background:linear-gradient(160deg, color-mix(in srgb, var(--acento2) 26%, transparent), transparent);
+    border:1px solid rgba(255,255,255,.16);
+  }
+  .monitor svg{width:32px;height:32px;stroke:var(--acento2)}
+  @keyframes entrar{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .cartao{animation:none}
+  }
+  a{color:var(--acento2)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body>
+<main class="cartao" role="main">
+  <div class="monitor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="4" width="19" height="12.5" rx="2"></rect><path d="M8 20.5h8M12 16.5v4"></path>
+    </svg>
+  </div>
+  <span class="selo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="4" y="10.5" width="16" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path>
+    </svg>
+    só no computador
+  </span>
+  <h1>Este programa roda apenas no seu computador</h1>
+  <p>O <b>SCAN3D</b> — fotogrametria e fatiamento 3D — não tem versão para celular nem acesso pela rede. Ele abre como programa no computador onde está instalado.</p>
+  <p class="fraco">Se você chegou aqui por um link aberto em outro aparelho, feche esta página e use o atalho no computador.</p>
+  <div class="linha"></div>
+  <div class="pe"><span>Precisa de ajuda? Abra o programa no PC e use o botão de manual.</span></div>
+</main>
+</body>
+</html>
