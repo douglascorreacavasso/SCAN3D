@@ -9,6 +9,6 @@
     "pasta_saida": "dist/SCAN3D"
   },
   "teste_fumaca": {
-    "espera_segundos": 25
+    "espera_segundos": 30
   }
 }

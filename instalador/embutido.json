@@ -4,7 +4,9 @@
   "pacotes": [
     "numpy",
     "opencv-python",
-    "scikit-image"
+    "scipy",
+    "scikit-image",
+    "shapely"
   ],
   "incluir": [
     "iniciar_scan3d.py",
@@ -19,7 +21,9 @@
   "importar": [
     "cv2",
     "numpy",
-    "skimage"
+    "scipy",
+    "skimage",
+    "shapely"
   ],
   "nome_dados": "SCAN3D"
 }
