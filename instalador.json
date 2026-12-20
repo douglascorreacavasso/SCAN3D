@@ -1,0 +1,14 @@
+{
+  "app_id": "DouglasCorreaCavasso.SCAN3D",
+  "nome": "SCAN3D",
+  "versao": "0.1.0",
+  "modo": "pronto",
+  "executavel": "SCAN3D.exe",
+  "pronto": {
+    "comando": "./instalador/build_embutido.ps1",
+    "pasta_saida": "dist/SCAN3D"
+  },
+  "teste_fumaca": {
+    "espera_segundos": 25
+  }
+}

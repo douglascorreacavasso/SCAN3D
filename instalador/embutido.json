@@ -1,0 +1,25 @@
+{
+  "entrada": "iniciar_scan3d.py",
+  "janela": true,
+  "pacotes": [
+    "numpy",
+    "opencv-python",
+    "scikit-image"
+  ],
+  "incluir": [
+    "iniciar_scan3d.py",
+    "app",
+    "scan3d",
+    "ferramentas",
+    "qualidade"
+  ],
+  "excluir": [
+    "testes"
+  ],
+  "importar": [
+    "cv2",
+    "numpy",
+    "skimage"
+  ],
+  "nome_dados": "SCAN3D"
+}
