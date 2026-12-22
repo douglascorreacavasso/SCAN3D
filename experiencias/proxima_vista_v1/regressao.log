@@ -1,0 +1,24 @@
+test_adaptador_gep_so_prova (testes.teste_vista_aprendida.VistaAprendidaTest.test_adaptador_gep_so_prova) ... ok
+test_cli_opt_in_exige_angulos_reais (testes.teste_vista_aprendida.VistaAprendidaTest.test_cli_opt_in_exige_angulos_reais) ... ok
+test_distancia_equivalencia_ortografica (testes.teste_vista_aprendida.VistaAprendidaTest.test_distancia_equivalencia_ortografica) ... ok
+test_historico (testes.teste_calibracao_integrada.CalibracaoTest.test_historico) ... ok
+test_meta_completa (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_completa) ... ok
+test_meta_incompleta (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_incompleta) ... ok
+test_meta_invalida (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_invalida) ... ok
+test_meta_sem_caso (testes.teste_calibracao_integrada.CalibracaoTest.test_meta_sem_caso) ... ok
+test_regressao (testes.teste_calibracao_integrada.CalibracaoTest.test_regressao) ... ok
+test_corrupcao (testes.teste_checkpoints.CheckpointTest.test_corrupcao) ... ok
+test_invalidacao (testes.teste_checkpoints.CheckpointTest.test_invalidacao) ... ok
+test_limite (testes.teste_checkpoints.CheckpointTest.test_limite) ... ok
+test_reutilizar_e_acrescentar (testes.teste_checkpoints.CheckpointTest.test_reutilizar_e_acrescentar) ... ok
+test_sem_diretorio (testes.teste_checkpoints.CheckpointTest.test_sem_diretorio) ... ok
+test_concorrencia (testes.teste_sessao.SessaoTest.test_concorrencia) ... ok
+test_host_origem (testes.teste_sessao.SessaoTest.test_host_origem) ... ok
+test_identificadores (testes.teste_sessao.SessaoTest.test_identificadores) ... ok
+test_json_atomico (testes.teste_sessao.SessaoTest.test_json_atomico) ... ok
+test_reserva (testes.teste_sessao.SessaoTest.test_reserva) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.142s
+
+OK

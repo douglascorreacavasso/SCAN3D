@@ -1,0 +1,34 @@
+{
+  "escopo": "Escultura ortográfica de sólidos sintéticos com projeção/corte nativos, não sensor físico.",
+  "grupos": {
+    "treino": [
+      "bloco",
+      "vaso",
+      "coluna",
+      "prateleira"
+    ],
+    "teste": [
+      "banqueta",
+      "caixa_l",
+      "anel"
+    ]
+  },
+  "pares_de_treino": 360,
+  "estados_de_reserva": 27,
+  "ganhos_medios_iou": {
+    "modelo": 0.09734838108390227,
+    "lacuna_angular": 0.07659088916778493,
+    "area_projetada": 0.08717826760838387,
+    "oraculo": 0.13664857871738964
+  },
+  "casos_superou_lacuna": 12,
+  "casos_pior_que_lacuna": 10,
+  "malha_nativa_identica": true,
+  "proxima_vista_smoke": {
+    "estado": "experimental",
+    "angulo_graus": 135,
+    "angulo_baseline_graus": 120,
+    "ganho_iou_previsto": 0.07211,
+    "escopo": "Casca visual de objeto imóvel; não mede ganho real, nem comanda câmera."
+  }
+}

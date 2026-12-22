@@ -118,7 +118,7 @@ def _iou(a, b):
 
 
 def reconstruir(vistas, altura_mm=100.0, res=112, simetria=True, profundidade_rel=None, perfil_inflar=None,
-                ajustar=True, cores=True, suavizar=None, nome="reconstrucao", ao_progredir=None, params=None, camera_unica=False, fechar_costas=False, campo_continuo=None):
+                ajustar=True, cores=True, suavizar=None, nome="reconstrucao", ao_progredir=None, params=None, camera_unica=False, fechar_costas=False, campo_continuo=None, modelo_proxima_vista=None):
     """vistas: lista de Vista. altura_mm: altura real do objeto (escala). profundidade_rel: profundidade/largura para
     inflar quando só há um ângulo (None = 0,7). Devolve (Malha, relatório)."""
     t0 = time.time()
@@ -199,6 +199,15 @@ def reconstruir(vistas, altura_mm=100.0, res=112, simetria=True, profundidade_re
     for v in vistas:
         s = _projetar_volume(v, Pocc, g.passo) if len(Pocc) else np.zeros_like(v.mascara)
         rel["conferencia"].append(dict(vista=v.nome, yaw=round(v.yaw, 1), pitch=round(v.pitch, 1), iou_pct=round(100 * _iou(s > 0, v.mascara > 0), 1)))
+    if modelo_proxima_vista is not None:
+        from .vista_aprendida import recomendar
+        try:
+            if simetria or so_um_angulo:
+                rel["proxima_vista"]={"estado":"abstencao","motivo":"Use duas vistas reais distintas sem simetria."}
+            else:
+                rel["proxima_vista"]=recomendar(Pocc,vistas,modelo_proxima_vista)
+        except (ValueError, OSError, TypeError, KeyError) as e:
+            rel["proxima_vista"]={"estado":"abstencao","motivo":"Modelo/sinais do laboratório indisponíveis","tipo":type(e).__name__}
     # campo de distância a partir do volume -> malha fechada
     if vol.sum() == 0:
         raise ValueError("as fotos não concordam entre si (o volume sumiu): confira os ângulos")

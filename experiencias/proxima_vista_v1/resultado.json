@@ -1,0 +1,549 @@
+{
+  "escopo": "Escultura ortográfica de sólidos sintéticos com projeção/corte nativos, não sensor físico.",
+  "grupos": {
+    "treino": [
+      "bloco",
+      "vaso",
+      "coluna",
+      "prateleira"
+    ],
+    "teste": [
+      "banqueta",
+      "caixa_l",
+      "anel"
+    ]
+  },
+  "pares_de_treino": 360,
+  "estados_de_reserva": 27,
+  "ganhos_medios_iou": {
+    "modelo": 0.09734838108390227,
+    "lacuna_angular": 0.07659088916778493,
+    "area_projetada": 0.08717826760838387,
+    "oraculo": 0.13664857871738964
+  },
+  "casos_superou_lacuna": 12,
+  "casos_pior_que_lacuna": 10,
+  "malha_nativa_identica": true,
+  "proxima_vista_smoke": {
+    "estado": "experimental",
+    "angulo_graus": 135,
+    "angulo_baseline_graus": 120,
+    "ganho_iou_previsto": 0.07211,
+    "escopo": "Casca visual de objeto imóvel; não mede ganho real, nem comanda câmera."
+  },
+  "casos": [
+    {
+      "grupo": "banqueta",
+      "var": 0,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.6106194690265486,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 90,
+      "ganhos": {
+        "modelo": 0.06524874112483159,
+        "lacuna_angular": 0.0863502279431484,
+        "area_projetada": 0.06524874112483159,
+        "oraculo": 0.3893805309734514
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 0,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.7433888344760039,
+      "recomendado": 0,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.2566111655239961,
+        "lacuna_angular": 0.04888673963673096,
+        "area_projetada": 0.04888673963673096,
+        "oraculo": 0.2566111655239961
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 0,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.3883346124328473,
+      "recomendado": 0,
+      "uniforme": 150,
+      "area": 165,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.2457506005997342,
+        "lacuna_angular": 0.03321495713116274,
+        "area_projetada": 0.11199498545772624,
+        "oraculo": 0.2457506005997342
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 1,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.49098039215686273,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 150,
+      "ganhos": {
+        "modelo": 0.07759363145803277,
+        "lacuna_angular": 0.043149300675901725,
+        "area_projetada": 0.07759363145803277,
+        "oraculo": 0.14584565056948517
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 1,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.3293870034201526,
+      "recomendado": 0,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 165,
+      "ganhos": {
+        "modelo": 0.08990301667361833,
+        "lacuna_angular": 0.05822909565105483,
+        "area_projetada": 0.151042774016532,
+        "oraculo": 0.17708548848923256
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 1,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.339019767126997,
+      "recomendado": 0,
+      "uniforme": 150,
+      "area": 150,
+      "oraculo": 165,
+      "ganhos": {
+        "modelo": 0.10844270606814238,
+        "lacuna_angular": 0.15389361869977464,
+        "area_projetada": 0.15389361869977464,
+        "oraculo": 0.20627640012038972
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 2,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.33118722637136233,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 135,
+      "ganhos": {
+        "modelo": 0.15630329675221616,
+        "lacuna_angular": 0.08852556736231915,
+        "area_projetada": 0.15630329675221616,
+        "oraculo": 0.15630329675221616
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 2,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.3547586206896552,
+      "recomendado": 150,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 150,
+      "ganhos": {
+        "modelo": 0.18241765332872412,
+        "lacuna_angular": 0.1757694321156253,
+        "area_projetada": 0.18241765332872412,
+        "oraculo": 0.18241765332872412
+      }
+    },
+    {
+      "grupo": "banqueta",
+      "var": 2,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.32433795712484237,
+      "recomendado": 0,
+      "uniforme": 150,
+      "area": 150,
+      "oraculo": 150,
+      "ganhos": {
+        "modelo": 0.03278506425810679,
+        "lacuna_angular": 0.15551278914381433,
+        "area_projetada": 0.15551278914381433,
+        "oraculo": 0.15551278914381433
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 0,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.7646219686162625,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 90,
+      "ganhos": {
+        "modelo": 0.031811909541241135,
+        "lacuna_angular": 0.04996769703723292,
+        "area_projetada": 0.031811909541241135,
+        "oraculo": 0.14488029382717638
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 0,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.7472118959107806,
+      "recomendado": 0,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.13825065915529866,
+        "lacuna_angular": 0.021430551507957363,
+        "area_projetada": 0.0410233982068664,
+        "oraculo": 0.13825065915529866
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 0,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.5738758029978587,
+      "recomendado": 0,
+      "uniforme": 150,
+      "area": 165,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.14366101092449746,
+        "lacuna_angular": 0.05720739951391529,
+        "area_projetada": 0.07845685420295267,
+        "oraculo": 0.14366101092449746
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 1,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.5947925142392189,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 150,
+      "ganhos": {
+        "modelo": 0.04869340125373889,
+        "lacuna_angular": 0.040583409272297866,
+        "area_projetada": 0.04869340125373889,
+        "oraculo": 0.07739139380675819
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 1,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.5027510316368639,
+      "recomendado": 150,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 165,
+      "ganhos": {
+        "modelo": 0.09667496262307873,
+        "lacuna_angular": 0.058908591874469174,
+        "area_projetada": 0.09667496262307873,
+        "oraculo": 0.10439182550599324
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 1,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.4773098269670258,
+      "recomendado": 150,
+      "uniforme": 150,
+      "area": 150,
+      "oraculo": 165,
+      "ganhos": {
+        "modelo": 0.10632290756391233,
+        "lacuna_angular": 0.10632290756391233,
+        "area_projetada": 0.10632290756391233,
+        "oraculo": 0.11724080337050985
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 2,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.5003494060097834,
+      "recomendado": 120,
+      "uniforme": 120,
+      "area": 120,
+      "oraculo": 135,
+      "ganhos": {
+        "modelo": 0.07130728061696312,
+        "lacuna_angular": 0.07130728061696312,
+        "area_projetada": 0.07130728061696312,
+        "oraculo": 0.11875997574551278
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 2,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.49567324333679474,
+      "recomendado": 135,
+      "uniforme": 135,
+      "area": 135,
+      "oraculo": 135,
+      "ganhos": {
+        "modelo": 0.1302008825373311,
+        "lacuna_angular": 0.1302008825373311,
+        "area_projetada": 0.1302008825373311,
+        "oraculo": 0.1302008825373311
+      }
+    },
+    {
+      "grupo": "caixa_l",
+      "var": 2,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.5197822141560798,
+      "recomendado": 150,
+      "uniforme": 150,
+      "area": 150,
+      "oraculo": 135,
+      "ganhos": {
+        "modelo": 0.12007480103605594,
+        "lacuna_angular": 0.12007480103605594,
+        "area_projetada": 0.12007480103605594,
+        "oraculo": 0.13891143809783002
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 0,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.5361256544502618,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 120,
+      "ganhos": {
+        "modelo": 0.09364064321271481,
+        "lacuna_angular": 0.09989919027023508,
+        "area_projetada": 0.09364064321271481,
+        "oraculo": 0.09989919027023508
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 0,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.56078860898138,
+      "recomendado": 150,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 135,
+      "ganhos": {
+        "modelo": 0.0674322499143255,
+        "lacuna_angular": 0.08486082355329838,
+        "area_projetada": 0.0674322499143255,
+        "oraculo": 0.08486082355329838
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 0,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.5240532241555783,
+      "recomendado": 165,
+      "uniforme": 150,
+      "area": 165,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.05842686685693588,
+        "lacuna_angular": 0.061089632987278875,
+        "area_projetada": 0.05842686685693588,
+        "oraculo": 0.07060415098960171
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 1,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.5651697699890471,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 120,
+      "ganhos": {
+        "modelo": 0.06795906436678112,
+        "lacuna_angular": 0.07265470467102708,
+        "area_projetada": 0.06795906436678112,
+        "oraculo": 0.07265470467102708
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 1,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.5554359526372443,
+      "recomendado": 150,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 135,
+      "ganhos": {
+        "modelo": 0.049487845721489565,
+        "lacuna_angular": 0.06401182647440029,
+        "area_projetada": 0.049487845721489565,
+        "oraculo": 0.06401182647440029
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 1,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.5185929648241207,
+      "recomendado": 165,
+      "uniforme": 150,
+      "area": 165,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.05665787129628064,
+        "lacuna_angular": 0.05410403850551304,
+        "area_projetada": 0.05665787129628064,
+        "oraculo": 0.0711213208901651
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 2,
+      "vistas": [
+        0,
+        75
+      ],
+      "iou_antes": 0.5705059203444564,
+      "recomendado": 135,
+      "uniforme": 120,
+      "area": 135,
+      "oraculo": 90,
+      "ganhos": {
+        "modelo": 0.039390512336786476,
+        "lacuna_angular": 0.052290789408775185,
+        "area_projetada": 0.039390512336786476,
+        "oraculo": 0.06881856698968114
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 2,
+      "vistas": [
+        15,
+        90
+      ],
+      "iou_antes": 0.6043329532497149,
+      "recomendado": 150,
+      "uniforme": 135,
+      "area": 150,
+      "oraculo": 45,
+      "ganhos": {
+        "modelo": 0.04122124894273327,
+        "lacuna_angular": 0.027371456762203983,
+        "area_projetada": 0.04122124894273327,
+        "oraculo": 0.06570497342537984
+      }
+    },
+    {
+      "grupo": "anel",
+      "var": 2,
+      "vistas": [
+        30,
+        105
+      ],
+      "iou_antes": 0.5413687436159347,
+      "recomendado": 150,
+      "uniforme": 150,
+      "area": 150,
+      "oraculo": 0,
+      "ganhos": {
+        "modelo": 0.05213629557779431,
+        "lacuna_angular": 0.05213629557779431,
+        "area_projetada": 0.05213629557779431,
+        "oraculo": 0.06296420963378024
+      }
+    }
+  ]
+}

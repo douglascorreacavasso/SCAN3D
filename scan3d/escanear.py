@@ -100,7 +100,7 @@ FUNDO_LISO_AUTO = True   # 06/12: sem caixa dada e fundo liso -> recorte direto 
 
 
 def escanear(fonte, pasta_saida, altura_mm=100.0, caixa=None, ponto=None, n_chaves=14, volta_graus=None, pitch=10.0,
-             res=128, passo=1, max_quadros=3000, simetria=True, angulos=None, yaw_inicial=None, camera_unica=True, ao_progredir=None):
+             res=128, passo=1, max_quadros=3000, simetria=True, angulos=None, yaw_inicial=None, camera_unica=True, ao_progredir=None, modelo_proxima_vista=None):
     """fonte: vídeo, pasta de quadros ou lista de caminhos. angulos: lista de yaw (graus) por quadro, se já souber.
     volta_graus: quanto o objeto gira do primeiro ao último quadro (None = acha sozinho; se não achar, 360)."""
     t0 = time.time()
@@ -200,7 +200,7 @@ def escanear(fonte, pasta_saida, altura_mm=100.0, caixa=None, ponto=None, n_chav
     log("quadros-chave: %d (ângulos: %s)" % (len(vistas), fonte_ang))
     # 5) reconstrução
     malha, rel = RC.reconstruir(vistas, altura_mm=altura_mm, res=res, simetria=simetria, nome="escaneado", ao_progredir=log,
-                                camera_unica=camera_unica)
+                                camera_unica=camera_unica, modelo_proxima_vista=modelo_proxima_vista)
     rot, nomes = RC.camadas_da_malha(malha)
     malha.rotulos = rot
     saidas = M.exportar_tudo(malha, pasta_saida, "escaneado", nomes_rotulos=nomes)
@@ -271,9 +271,22 @@ def main(argv=None):
     ap.add_argument("--pitch", type=float, default=10.0)
     ap.add_argument("--res", type=int, default=128)
     ap.add_argument("--passo", type=int, default=1)
+    ap.add_argument("--proxima-vista-modelo", help="JSON de treino experimental; não aciona a câmera")
+    ap.add_argument("--angulos-json", help="Lista JSON de azimutes medidos por quadro amostrado")
+    ap.add_argument("--sem-simetria", action="store_true")
     a = ap.parse_args(argv)
     cx = [float(v) for v in a.caixa.split(",")] if a.caixa else None
-    _, rel = escanear(a.fonte, a.saida, a.altura_mm, cx, None, a.chaves, a.volta_graus, a.pitch, a.res, a.passo, ao_progredir=print)
+    ang = None
+    if a.angulos_json:
+        import math
+        with open(a.angulos_json, encoding="utf-8") as f:
+            ang = json.load(f)
+        if not isinstance(ang, list) or not 2 <= len(ang) <= 100000 or not all(type(v) in (float,int) and math.isfinite(v) and abs(v)<=36000 for v in ang):
+            ap.error("--angulos-json exige lista de azimutes finitos (2 a 100000).")
+    if a.proxima_vista_modelo and (ang is None or not a.sem_simetria or abs(a.pitch)>.5):
+        ap.error("Para o laboratório use ângulos medidos, --sem-simetria e --pitch 0.")
+    _, rel = escanear(a.fonte, a.saida, a.altura_mm, cx, None, a.chaves, a.volta_graus, a.pitch, a.res, a.passo,
+                      ao_progredir=print, angulos=ang, simetria=not a.sem_simetria, modelo_proxima_vista=a.proxima_vista_modelo)
     print(json.dumps(dict(fidelidade_media_pct=rel["fidelidade_media_pct"], angulos=rel["angulos"], malha=rel["malha"],
                           segundos=rel["segundos_total"]), ensure_ascii=False))
 

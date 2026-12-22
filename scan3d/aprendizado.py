@@ -134,3 +134,21 @@ def aprender_do_aval():
     finally:
         g.fechar()
     return n
+
+
+def registrar_prova_proxima_vista(ganho_aprendido, ganho_uniforme):
+    """Espelha só a prova medida no GEP; sugestão ou uso não aumenta confiança."""
+    import math
+    if not all(math.isfinite(v) and -1 <= v <= 1 for v in (ganho_aprendido, ganho_uniforme)):
+        raise ValueError("Use ganhos medidos de IoU, entre -1 e 1.")
+    g = _gep()
+    try:
+        with g.lote():
+            motor = g.no("proxima_vista_lab", "Recomendação laboratorial de azimute", tipo="procedimento", camada="metodos")
+            metrica = g.no("proxima_vista_delta_iou", "Delta de IoU em pares reservados", tipo="estado", camada="avaliacoes")
+            g.aresta(motor, metrica, "medido_em", 1.0)
+            g.variavel("proxima_vista_delta_iou", ganho_aprendido, -1, 1, "IoU", de=metrica)
+            return g.episodio(entrada=("Prova de vista medida: aprendizado %.6f / lacuna angular %.6f" %
+                               (ganho_aprendido, ganho_uniforme)), nos=[motor, metrica], origem="simulacao_propria")
+    finally:
+        g.fechar()
