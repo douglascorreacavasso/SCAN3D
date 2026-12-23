@@ -51,11 +51,15 @@ def casca(payload,*,motriz=False):
 def main():
     import argparse
     p=argparse.ArgumentParser(description="Revisão 3D virtual (sem dispositivo ou medição física)")
-    p.add_argument("operation",choices=["silhueta","casca"]);p.add_argument("input");p.add_argument("--motriz",action="store_true");a=p.parse_args()
+    p.add_argument("operation",choices=["silhueta","casca","limites-volume"]);p.add_argument("input");p.add_argument("--motriz",action="store_true");a=p.parse_args()
     q=Path(a.input)
     if not q.is_file() or q.stat().st_size>2000000:raise ValueError("JSON inválido ou grande")
     raw=json.loads(q.read_text(encoding="utf8"))
-    print(json.dumps((silhueta if a.operation=="silhueta" else casca)(raw,motriz=a.motriz),ensure_ascii=True,allow_nan=False))
+    if a.operation=="limites-volume":
+        from .limites_volume import limites
+        result=limites(raw,motriz=a.motriz)
+    else:result=(silhueta if a.operation=="silhueta" else casca)(raw,motriz=a.motriz)
+    print(json.dumps(result,ensure_ascii=True,allow_nan=False))
     return 0
 if __name__=="__main__":raise SystemExit(main())
 
