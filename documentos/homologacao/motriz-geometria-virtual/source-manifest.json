@@ -1,0 +1,24 @@
+{
+  "scan3d_pin": "1c9461a9989ace3e2dffa04a52ce5e4f4ca860d8",
+  "hull_proof": "d7124f75c4449c300b13ae09fa5cabd8fd46b92a",
+  "silhouette": "L2-15 medidor-3d 0.1.0",
+  "files": {
+    "hull/motor.py": {
+      "original": "8f88b9ef8b4f546cabc648d15732fb954c22c607bcccbfeeba58090cdf225afa",
+      "candidate": "e8dbb415dd4d4a2107218bece38d9b00c92fc20fd79e91b98482de5238612969"
+    },
+    "hull/scan_puros.py": {
+      "original": "f3c52694a8351f926765d2bb7eceb0ff524537f36b0132524905e5cf797d248e",
+      "candidate": "f3c52694a8351f926765d2bb7eceb0ff524537f36b0132524905e5cf797d248e"
+    },
+    "silhueta/motor.py": {
+      "original": "6d0cd5c24a9085ec6d8ed20f09c55edaa27b1c1119597ac6cee9d9e816493abc",
+      "candidate": "e935b0822ac1f52846c26317183e135d7b316240535656210470acdf40503174"
+    },
+    "silhueta/projection_pure.py": {
+      "original": "7d685bc0ad826174ac69c8b2196dc52511c52273ce4712e40aa996acd92f5086",
+      "candidate": "7d685bc0ad826174ac69c8b2196dc52511c52273ce4712e40aa996acd92f5086"
+    }
+  },
+  "scope": "virtual known calibration, no real image or MC replacement"
+}

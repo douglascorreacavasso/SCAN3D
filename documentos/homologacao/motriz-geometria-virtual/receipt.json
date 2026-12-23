@@ -1,0 +1,356 @@
+{
+  "schema": "scan3d.motriz.virtual-consumer.v1",
+  "predeclared": {
+    "iou_gain_min": 0.1,
+    "candidate_mean_iou_min": 0.85,
+    "case_degrade_max": 0.02,
+    "holdout_seeds": [
+      442,
+      773
+    ],
+    "volume_error_max": 1e-06
+  },
+  "summary": {
+    "train": {
+      "silhouettes": 3,
+      "baseline_mean_iou": 0.31592310355485625,
+      "candidate_mean_iou": 0.9190490285232181,
+      "min_delta": 0.5833333333333333,
+      "hulls_ok": 3,
+      "hulls_total": 3
+    },
+    "holdout": {
+      "silhouettes": 6,
+      "baseline_mean_iou": 0.3168632097572364,
+      "candidate_mean_iou": 0.9217838829301424,
+      "min_delta": 0.5833333333333333,
+      "hulls_ok": 6,
+      "hulls_total": 6
+    }
+  },
+  "silhouettes": [
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "ring",
+      "faces": 128,
+      "analytic_volume": 32.0,
+      "native_volume": 32.0,
+      "baseline": {
+        "iou": 0.3055555555555556,
+        "missing_px": 672,
+        "extra_px": 128
+      },
+      "candidate": {
+        "iou": 0.8888888888888888,
+        "missing_px": 0,
+        "extra_px": 128,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "cross",
+      "faces": 108,
+      "analytic_volume": 34.0,
+      "native_volume": 34.0,
+      "baseline": {
+        "iou": 0.31993156544054746,
+        "missing_px": 714,
+        "extra_px": 81
+      },
+      "candidate": {
+        "iou": 0.93071000855432,
+        "missing_px": 0,
+        "extra_px": 81,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "stair",
+      "faces": 116,
+      "analytic_volume": 38.0,
+      "native_volume": 38.0,
+      "baseline": {
+        "iou": 0.32228218966846567,
+        "missing_px": 798,
+        "extra_px": 81
+      },
+      "candidate": {
+        "iou": 0.9375481881264457,
+        "missing_px": 0,
+        "extra_px": 81,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 442,
+      "split": "holdout",
+      "family": "ring",
+      "faces": 192,
+      "analytic_volume": 48.0,
+      "native_volume": 48.0,
+      "baseline": {
+        "iou": 0.3055555555555556,
+        "missing_px": 1008,
+        "extra_px": 192
+      },
+      "candidate": {
+        "iou": 0.8888888888888888,
+        "missing_px": 0,
+        "extra_px": 192,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 442,
+      "split": "holdout",
+      "family": "cross",
+      "faces": 156,
+      "analytic_volume": 50.0,
+      "native_volume": 50.0,
+      "baseline": {
+        "iou": 0.3210741389375365,
+        "missing_px": 1050,
+        "extra_px": 113
+      },
+      "candidate": {
+        "iou": 0.9340338587273789,
+        "missing_px": 0,
+        "extra_px": 113,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 442,
+      "split": "holdout",
+      "family": "stair",
+      "faces": 192,
+      "analytic_volume": 68.0,
+      "native_volume": 68.0,
+      "baseline": {
+        "iou": 0.32678025338575795,
+        "missing_px": 1428,
+        "extra_px": 113
+      },
+      "candidate": {
+        "iou": 0.9506334643949322,
+        "missing_px": 0,
+        "extra_px": 113,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 773,
+      "split": "holdout",
+      "family": "ring",
+      "faces": 128,
+      "analytic_volume": 40.0,
+      "native_volume": 40.0,
+      "baseline": {
+        "iou": 0.3055555555555556,
+        "missing_px": 672,
+        "extra_px": 128
+      },
+      "candidate": {
+        "iou": 0.8888888888888888,
+        "missing_px": 0,
+        "extra_px": 128,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 773,
+      "split": "holdout",
+      "family": "cross",
+      "faces": 108,
+      "analytic_volume": 42.5,
+      "native_volume": 42.5,
+      "baseline": {
+        "iou": 0.31993156544054746,
+        "missing_px": 714,
+        "extra_px": 81
+      },
+      "candidate": {
+        "iou": 0.93071000855432,
+        "missing_px": 0,
+        "extra_px": 81,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    },
+    {
+      "seed": 773,
+      "split": "holdout",
+      "family": "stair",
+      "faces": 116,
+      "analytic_volume": 47.5,
+      "native_volume": 47.5,
+      "baseline": {
+        "iou": 0.32228218966846567,
+        "missing_px": 798,
+        "extra_px": 81
+      },
+      "candidate": {
+        "iou": 0.9375481881264457,
+        "missing_px": 0,
+        "extra_px": 81,
+        "scope": "orthographic_auto_fit_not_metric_registration",
+        "collision_status": "not_in_native_candidate"
+      }
+    }
+  ],
+  "hulls": [
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "annular",
+      "analytic_count": 80,
+      "measured_count": 80,
+      "analytic_area": 192,
+      "native_volume": 80.0,
+      "native_area": 192.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 384
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "tiered",
+      "analytic_count": 249,
+      "measured_count": 249,
+      "analytic_area": 286,
+      "native_volume": 249.0,
+      "native_area": 286.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 572
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "separated",
+      "analytic_count": 280,
+      "measured_count": 280,
+      "analytic_area": 332,
+      "native_volume": 280.0,
+      "native_area": 332.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 664
+    },
+    {
+      "seed": 442,
+      "split": "holdout",
+      "family": "annular",
+      "analytic_count": 120,
+      "measured_count": 120,
+      "analytic_area": 288,
+      "native_volume": 120.0,
+      "native_area": 288.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 576
+    },
+    {
+      "seed": 442,
+      "split": "holdout",
+      "family": "tiered",
+      "analytic_count": 249,
+      "measured_count": 249,
+      "analytic_area": 286,
+      "native_volume": 249.0,
+      "native_area": 286.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 572
+    },
+    {
+      "seed": 442,
+      "split": "holdout",
+      "family": "separated",
+      "analytic_count": 280,
+      "measured_count": 280,
+      "analytic_area": 332,
+      "native_volume": 280.0,
+      "native_area": 332.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 664
+    },
+    {
+      "seed": 773,
+      "split": "holdout",
+      "family": "annular",
+      "analytic_count": 80,
+      "measured_count": 80,
+      "analytic_area": 192,
+      "native_volume": 80.0,
+      "native_area": 192.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 384
+    },
+    {
+      "seed": 773,
+      "split": "holdout",
+      "family": "tiered",
+      "analytic_count": 249,
+      "measured_count": 249,
+      "analytic_area": 286,
+      "native_volume": 249.0,
+      "native_area": 286.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 572
+    },
+    {
+      "seed": 773,
+      "split": "holdout",
+      "family": "separated",
+      "analytic_count": 280,
+      "measured_count": 280,
+      "analytic_area": 332,
+      "native_volume": 280.0,
+      "native_area": 332.0,
+      "edge_closed": true,
+      "ok": true,
+      "triangles": 664
+    }
+  ],
+  "counterexample": {
+    "family": "hidden_cavity",
+    "true_voxels": 316,
+    "visual_hull_voxels": 343,
+    "overcount": 27,
+    "interpretation": "silhouettes cannot observe sealed cavity; not geometry certification"
+  },
+  "guards": {
+    "duplicate_view": true,
+    "clipped": true,
+    "nonbinary": true,
+    "opt_in": true,
+    "reject_real": true
+  },
+  "default_report_unchanged": true,
+  "cli_parity": true,
+  "gate": true,
+  "limits": [
+    "synthetic known orthographic calibration",
+    "silhouette auto-fit not metric registration",
+    "casca voxel distinct from marching cubes; original MC not executed, scipy/skimage absent",
+    "sealed cavities not recovered",
+    "no hardware, real images or fabrication"
+  ]
+}
