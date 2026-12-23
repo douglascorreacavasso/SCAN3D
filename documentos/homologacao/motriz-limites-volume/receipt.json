@@ -1,0 +1,355 @@
+{
+  "metrics": {
+    "holdout_count": 12,
+    "interval_coverage": 12,
+    "scalar_correct": 6,
+    "scalar_abstained": 0,
+    "ambiguous_point_none": 12,
+    "mean_interval_width": 261.3333333333333
+  },
+  "cases": [
+    {
+      "family": 0,
+      "variant": 0,
+      "kind": "full",
+      "split": "calib",
+      "truth": 210,
+      "baseline": 210,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 42,
+        "superior": 210,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4703,
+      "unknown": 210
+    },
+    {
+      "family": 0,
+      "variant": 0,
+      "kind": "ray_cover",
+      "split": "calib",
+      "truth": 90,
+      "baseline": 210,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 120,
+      "bounds": {
+        "inferior": 42,
+        "superior": 210,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4703,
+      "unknown": 210
+    },
+    {
+      "family": 0,
+      "variant": 1,
+      "kind": "full",
+      "split": "holdout",
+      "truth": 294,
+      "baseline": 294,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 49,
+        "superior": 294,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4619,
+      "unknown": 294
+    },
+    {
+      "family": 0,
+      "variant": 1,
+      "kind": "ray_cover",
+      "split": "holdout",
+      "truth": 114,
+      "baseline": 294,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 180,
+      "bounds": {
+        "inferior": 49,
+        "superior": 294,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4619,
+      "unknown": 294
+    },
+    {
+      "family": 0,
+      "variant": 2,
+      "kind": "full",
+      "split": "holdout",
+      "truth": 392,
+      "baseline": 392,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 56,
+        "superior": 392,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4521,
+      "unknown": 392
+    },
+    {
+      "family": 0,
+      "variant": 2,
+      "kind": "ray_cover",
+      "split": "holdout",
+      "truth": 140,
+      "baseline": 392,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 252,
+      "bounds": {
+        "inferior": 56,
+        "superior": 392,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4521,
+      "unknown": 392
+    },
+    {
+      "family": 1,
+      "variant": 0,
+      "kind": "full",
+      "split": "calib",
+      "truth": 182,
+      "baseline": 182,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 42,
+        "superior": 182,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4731,
+      "unknown": 182
+    },
+    {
+      "family": 1,
+      "variant": 0,
+      "kind": "ray_cover",
+      "split": "calib",
+      "truth": 86,
+      "baseline": 182,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 96,
+      "bounds": {
+        "inferior": 42,
+        "superior": 182,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4731,
+      "unknown": 182
+    },
+    {
+      "family": 1,
+      "variant": 1,
+      "kind": "full",
+      "split": "holdout",
+      "truth": 231,
+      "baseline": 231,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 49,
+        "superior": 231,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4682,
+      "unknown": 231
+    },
+    {
+      "family": 1,
+      "variant": 1,
+      "kind": "ray_cover",
+      "split": "holdout",
+      "truth": 105,
+      "baseline": 231,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 126,
+      "bounds": {
+        "inferior": 49,
+        "superior": 231,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4682,
+      "unknown": 231
+    },
+    {
+      "family": 1,
+      "variant": 2,
+      "kind": "full",
+      "split": "holdout",
+      "truth": 280,
+      "baseline": 280,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 56,
+        "superior": 280,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4633,
+      "unknown": 280
+    },
+    {
+      "family": 1,
+      "variant": 2,
+      "kind": "ray_cover",
+      "split": "holdout",
+      "truth": 124,
+      "baseline": 280,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 156,
+      "bounds": {
+        "inferior": 56,
+        "superior": 280,
+        "ponto": null
+      },
+      "forced": 0,
+      "excluded": 4633,
+      "unknown": 280
+    },
+    {
+      "family": 2,
+      "variant": 0,
+      "kind": "full",
+      "split": "calib",
+      "truth": 212,
+      "baseline": 212,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 44,
+        "superior": 212,
+        "ponto": null
+      },
+      "forced": 2,
+      "excluded": 4701,
+      "unknown": 210
+    },
+    {
+      "family": 2,
+      "variant": 0,
+      "kind": "ray_cover",
+      "split": "calib",
+      "truth": 92,
+      "baseline": 212,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 120,
+      "bounds": {
+        "inferior": 44,
+        "superior": 212,
+        "ponto": null
+      },
+      "forced": 2,
+      "excluded": 4701,
+      "unknown": 210
+    },
+    {
+      "family": 2,
+      "variant": 1,
+      "kind": "full",
+      "split": "holdout",
+      "truth": 296,
+      "baseline": 296,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 51,
+        "superior": 296,
+        "ponto": null
+      },
+      "forced": 2,
+      "excluded": 4617,
+      "unknown": 294
+    },
+    {
+      "family": 2,
+      "variant": 1,
+      "kind": "ray_cover",
+      "split": "holdout",
+      "truth": 116,
+      "baseline": 296,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 180,
+      "bounds": {
+        "inferior": 51,
+        "superior": 296,
+        "ponto": null
+      },
+      "forced": 2,
+      "excluded": 4617,
+      "unknown": 294
+    },
+    {
+      "family": 2,
+      "variant": 2,
+      "kind": "full",
+      "split": "holdout",
+      "truth": 394,
+      "baseline": 394,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 0,
+      "bounds": {
+        "inferior": 58,
+        "superior": 394,
+        "ponto": null
+      },
+      "forced": 2,
+      "excluded": 4519,
+      "unknown": 392
+    },
+    {
+      "family": 2,
+      "variant": 2,
+      "kind": "ray_cover",
+      "split": "holdout",
+      "truth": 142,
+      "baseline": 394,
+      "baseline_state": "voxel_shell",
+      "baseline_abs_error": 252,
+      "bounds": {
+        "inferior": 58,
+        "superior": 394,
+        "ponto": null
+      },
+      "forced": 2,
+      "excluded": 4519,
+      "unknown": 392
+    }
+  ],
+  "plane_identifiable": {
+    "inferior": 35,
+    "superior": 35,
+    "ponto": 35
+  },
+  "guards": {
+    "opt_in": "opt_in_required",
+    "origin": "somente grade e centros virtuais exatos declarados",
+    "semantics": "somente grade e centros virtuais exatos declarados",
+    "duplicate": "duplicate_or_noncardinal",
+    "clipped_grid": "grid_projection_clipped",
+    "nonbinary": "binary_mask",
+    "off_center_pixel": "foreground_not_on_grid_center",
+    "incompatible_ray": "incompatible_foreground_ray",
+    "truncated_hull": "upper_set_touches_grid_boundary"
+  },
+  "previous_shell_default_parities": 18,
+  "cli_api_parity": true,
+  "scope": "finite exact orthographic voxel center model only"
+}
