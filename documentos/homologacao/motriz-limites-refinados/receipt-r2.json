@@ -1,0 +1,210 @@
+{
+  "metrics": {
+    "classes_oracle": 32793,
+    "occupations_oracle": 262143,
+    "holdout": 600,
+    "exact": 600,
+    "tightened": 12,
+    "baseline_width": 706,
+    "refined_width": 694,
+    "max_improvement": 1,
+    "searched_subsets": 2315,
+    "approved": true,
+    "elapsed_s": 3.766
+  },
+  "wins": [
+    {
+      "group_index": 5948,
+      "truth_min": 6,
+      "truth_max": 8,
+      "old": {
+        "inferior": 5,
+        "superior": 8,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 6,
+        "superior": 8,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 2618,
+      "truth_min": 7,
+      "truth_max": 9,
+      "old": {
+        "inferior": 6,
+        "superior": 9,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 7,
+        "superior": 9,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 19798,
+      "truth_min": 8,
+      "truth_max": 10,
+      "old": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 8,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 28976,
+      "truth_min": 8,
+      "truth_max": 10,
+      "old": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 8,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 8476,
+      "truth_min": 8,
+      "truth_max": 11,
+      "old": {
+        "inferior": 7,
+        "superior": 11,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 8,
+        "superior": 11,
+        "ponto": null
+      },
+      "compatible_occupations": 21
+    },
+    {
+      "group_index": 21058,
+      "truth_min": 7,
+      "truth_max": 10,
+      "old": {
+        "inferior": 6,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 20
+    },
+    {
+      "group_index": 7962,
+      "truth_min": 6,
+      "truth_max": 8,
+      "old": {
+        "inferior": 5,
+        "superior": 8,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 6,
+        "superior": 8,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 29403,
+      "truth_min": 8,
+      "truth_max": 10,
+      "old": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 8,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 24667,
+      "truth_min": 7,
+      "truth_max": 10,
+      "old": {
+        "inferior": 6,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 20
+    },
+    {
+      "group_index": 26382,
+      "truth_min": 6,
+      "truth_max": 8,
+      "old": {
+        "inferior": 5,
+        "superior": 8,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 6,
+        "superior": 8,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 11619,
+      "truth_min": 8,
+      "truth_max": 10,
+      "old": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 8,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    },
+    {
+      "group_index": 20152,
+      "truth_min": 8,
+      "truth_max": 10,
+      "old": {
+        "inferior": 7,
+        "superior": 10,
+        "ponto": null
+      },
+      "new": {
+        "inferior": 8,
+        "superior": 10,
+        "ponto": null
+      },
+      "compatible_occupations": 8
+    }
+  ],
+  "scope": "virtual exact, no physical scale"
+}
