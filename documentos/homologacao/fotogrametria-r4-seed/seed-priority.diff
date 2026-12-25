@@ -1,0 +1,30 @@
+--- a/scan3d/fotogrametria.py
++++ b/scan3d/fotogrametria.py
+@@ -293,10 +293,25 @@
+             n_novas += 1
+         return n_novas
+ 
++    def _pares_iniciais(self, casamentos):
++        """Prioriza apoio POTENCIAL a uma terceira camera; nao troca os gates geometricos."""
++        ordem = sorted(casamentos.items(), key=lambda kv: -len(kv[1]["pares"]) * (1.2 - min(1.0, kv[1]["razao_h"])))[:12]
++        def tem_terceira(item):
++            (i, j), _ = item
++            cont = {}
++            for tr in self.trilhas:
++                if i in tr and j in tr:
++                    for k in tr:
++                        if k != i and k != j:
++                            cont[k] = cont.get(k, 0) + 1
++            return any(n >= 12 for n in cont.values())
++        # sort estavel: em empate, inclusive quando nao ha apoio, conserva a ordem anterior.
++        return sorted(ordem, key=lambda item: not tem_terceira(item))
++
+     def iniciar(self, casamentos):
+         """Melhor par para começar: muitos pontos casados e pouca 'homografia' (= base boa entre as câmeras)."""
+-        ordem = sorted(casamentos.items(), key=lambda kv: -len(kv[1]["pares"]) * (1.2 - min(1.0, kv[1]["razao_h"])))
+-        for (i, j), r in ordem[:12]:
++        ordem = self._pares_iniciais(casamentos)
++        for (i, j), r in ordem:
+             if r["razao_h"] > 0.92:
+                 continue
+             Ki, Kj = self.K(i), self.K(j)

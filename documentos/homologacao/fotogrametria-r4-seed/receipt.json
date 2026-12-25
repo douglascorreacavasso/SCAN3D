@@ -1,0 +1,334 @@
+{
+  "source_pins": {
+    "scan3d/fotogrametria.py": "f4ce9da89f3a45c68d6f11425973360f7f50272e",
+    "scan3d/contorno.py": "3a6c2b5e1d403d6f1048a889f747acc7cf81fcc7",
+    "scan3d/modelagem.py": "2bf39683dce27fcdff7a9b1e79eb9e2beaecb10c",
+    "qualidade/checkpoints.py": "7564aeda69ca5c620e8c8497295c4f2e427add8e"
+  },
+  "candidate_sha256": "19f7094a9b215dda8b5fa1f93b22072e22b2348272aeb02ec8fde066513ca068",
+  "r3_helper_sha256": "92167d1cc2a7ef1ee8d5b0ace12d6fe90ec14af30f07b26e3c6466b914db1f68",
+  "criteria_sha256": "ea23a9f1487ea16e0f8f1d8edb6e71a2c5922d82300f6e1d31eb90b58f246960",
+  "benchmark_sha256": "cf00ae82db0e032723ab9c63250e72cfa38ad80a50b454741c05b506fa1358db",
+  "opencv": "5.1.0",
+  "numpy": "2.3.5",
+  "worlds": [
+    {
+      "seed": 73101,
+      "kind": "island",
+      "pair_homography": {
+        "0-1": {
+          "ratio": 0.15602836879432624,
+          "pairs": 141
+        },
+        "1-2": {
+          "ratio": 0.17142857142857143,
+          "pairs": 70
+        },
+        "1-3": {
+          "ratio": 0.14285714285714285,
+          "pairs": 70
+        },
+        "2-3": {
+          "ratio": 0.2,
+          "pairs": 70
+        }
+      },
+      "baseline": {
+        "seed": [
+          0,
+          1,
+          141
+        ],
+        "registered": 2,
+        "added": [],
+        "triangulated": 141,
+        "median_reprojection_px": 9.34743138648813e-06
+      },
+      "candidate": {
+        "seed": [
+          1,
+          3,
+          70
+        ],
+        "registered": 3,
+        "added": [
+          [
+            2,
+            70
+          ]
+        ],
+        "triangulated": 70,
+        "median_reprojection_px": 1.7617286719767006e-05
+      },
+      "gates": {
+        "no_camera_loss": true,
+        "reprojection_absolute": true,
+        "reprojection_no_degrade": true,
+        "grow_viable_component": true
+      }
+    },
+    {
+      "seed": 73102,
+      "kind": "island",
+      "pair_homography": {
+        "0-1": {
+          "ratio": 0.23943661971830985,
+          "pairs": 142
+        },
+        "1-2": {
+          "ratio": 0.16901408450704225,
+          "pairs": 71
+        },
+        "1-3": {
+          "ratio": 0.15492957746478872,
+          "pairs": 71
+        },
+        "2-3": {
+          "ratio": 0.18309859154929578,
+          "pairs": 71
+        }
+      },
+      "baseline": {
+        "seed": [
+          0,
+          1,
+          142
+        ],
+        "registered": 2,
+        "added": [],
+        "triangulated": 142,
+        "median_reprojection_px": 1.1427573658390382e-05
+      },
+      "candidate": {
+        "seed": [
+          1,
+          3,
+          71
+        ],
+        "registered": 3,
+        "added": [
+          [
+            2,
+            71
+          ]
+        ],
+        "triangulated": 71,
+        "median_reprojection_px": 6.696656696767199e-06
+      },
+      "gates": {
+        "no_camera_loss": true,
+        "reprojection_absolute": true,
+        "reprojection_no_degrade": true,
+        "grow_viable_component": true
+      }
+    },
+    {
+      "seed": 73103,
+      "kind": "healthy",
+      "pair_homography": {
+        "0-1": {
+          "ratio": 0.19090909090909092,
+          "pairs": 220
+        },
+        "0-2": {
+          "ratio": 0.275,
+          "pairs": 80
+        },
+        "0-3": {
+          "ratio": 0.2,
+          "pairs": 80
+        },
+        "1-2": {
+          "ratio": 0.2,
+          "pairs": 80
+        },
+        "1-3": {
+          "ratio": 0.2,
+          "pairs": 80
+        },
+        "2-3": {
+          "ratio": 0.225,
+          "pairs": 80
+        }
+      },
+      "baseline": {
+        "seed": [
+          0,
+          1,
+          220
+        ],
+        "registered": 4,
+        "added": [
+          [
+            2,
+            80
+          ],
+          [
+            3,
+            80
+          ]
+        ],
+        "triangulated": 220,
+        "median_reprojection_px": 7.288554695665457e-06
+      },
+      "candidate": {
+        "seed": [
+          0,
+          1,
+          220
+        ],
+        "registered": 4,
+        "added": [
+          [
+            2,
+            80
+          ],
+          [
+            3,
+            80
+          ]
+        ],
+        "triangulated": 220,
+        "median_reprojection_px": 7.288554695665457e-06
+      },
+      "gates": {
+        "no_camera_loss": true,
+        "reprojection_absolute": true,
+        "reprojection_no_degrade": true,
+        "preserve_all": true
+      }
+    },
+    {
+      "seed": 73104,
+      "kind": "unsupported",
+      "pair_homography": {
+        "0-1": {
+          "ratio": 0.2,
+          "pairs": 140
+        },
+        "2-3": {
+          "ratio": 0.18181818181818182,
+          "pairs": 55
+        }
+      },
+      "baseline": {
+        "seed": [
+          0,
+          1,
+          140
+        ],
+        "registered": 2,
+        "added": [],
+        "triangulated": 140,
+        "median_reprojection_px": 1.7393283442501882e-05
+      },
+      "candidate": {
+        "seed": [
+          0,
+          1,
+          140
+        ],
+        "registered": 2,
+        "added": [],
+        "triangulated": 140,
+        "median_reprojection_px": 1.7393283442501882e-05
+      },
+      "gates": {
+        "no_camera_loss": true,
+        "reprojection_absolute": true,
+        "reprojection_no_degrade": true,
+        "preserve_seed_abstain": true
+      }
+    }
+  ],
+  "photo_worlds": [
+    {
+      "seed": 73201,
+      "dimensions_mm": [
+        81.0,
+        72.0,
+        53.0
+      ],
+      "n_views": 10,
+      "elev": 14,
+      "baseline": {
+        "exception": "ValueError",
+        "reason": "não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)",
+        "log": [
+          "10 imagens recortadas; achando a câmera de cada uma",
+          "pontos marcantes: 831 por foto (mediana)",
+          "pares de fotos que casaram: 10"
+        ],
+        "gates": {
+          "native_pipeline_completed": false
+        },
+        "camera_count_observed": 0
+      },
+      "candidate": {
+        "exception": "ValueError",
+        "reason": "não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)",
+        "log": [
+          "10 imagens recortadas; achando a câmera de cada uma",
+          "pontos marcantes: 831 por foto (mediana)",
+          "pares de fotos que casaram: 10"
+        ],
+        "gates": {
+          "native_pipeline_completed": false
+        },
+        "camera_count_observed": 0
+      },
+      "gain": false,
+      "gates": {
+        "no_camera_loss": true,
+        "no_completion_loss": true
+      }
+    },
+    {
+      "seed": 73202,
+      "dimensions_mm": [
+        112.0,
+        57.0,
+        69.0
+      ],
+      "n_views": 12,
+      "elev": 18,
+      "baseline": {
+        "exception": "ValueError",
+        "reason": "não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)",
+        "log": [
+          "12 imagens recortadas; achando a câmera de cada uma",
+          "pontos marcantes: 793 por foto (mediana)",
+          "casando pontos: 50 de 66 pares (2 s)",
+          "pares de fotos que casaram: 13"
+        ],
+        "gates": {
+          "native_pipeline_completed": false
+        },
+        "camera_count_observed": 0
+      },
+      "candidate": {
+        "exception": "ValueError",
+        "reason": "não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)",
+        "log": [
+          "12 imagens recortadas; achando a câmera de cada uma",
+          "pontos marcantes: 793 por foto (mediana)",
+          "casando pontos: 50 de 66 pares (2 s)",
+          "pares de fotos que casaram: 13"
+        ],
+        "gates": {
+          "native_pipeline_completed": false
+        },
+        "camera_count_observed": 0
+      },
+      "gain": false,
+      "gates": {
+        "no_camera_loss": true,
+        "no_completion_loss": true
+      }
+    }
+  ],
+  "graph_gate": true,
+  "photo_no_degrade": true,
+  "photo_gain": false,
+  "candidate_gate": false
+}
