@@ -1,0 +1,38 @@
+{
+  "families": {
+    "cube3": {
+      "groups": 165,
+      "total_occupations": 255,
+      "exact": 165,
+      "tightened": 0,
+      "baseline_width": 48,
+      "refined_width": 48,
+      "evaluated_subsets": 73
+    },
+    "asym3": {
+      "groups": 1581,
+      "total_occupations": 4095,
+      "exact": 1581,
+      "tightened": 0,
+      "baseline_width": 890,
+      "refined_width": 890,
+      "evaluated_subsets": 1884
+    },
+    "asym2": {
+      "groups": 483,
+      "total_occupations": 4095,
+      "exact": 483,
+      "tightened": 0,
+      "baseline_width": 396,
+      "refined_width": 396,
+      "evaluated_subsets": 1570
+    }
+  },
+  "approved": false,
+  "gate_tightening": false,
+  "guard_large": true,
+  "guard_optin": true,
+  "guard_incompatible": true,
+  "elapsed_s": 3.911,
+  "scope": "virtual exact discrete cardinal rays only"
+}
