@@ -1,0 +1,103 @@
+--- a/scan3d/fotogrametria.py
++++ b/scan3d/fotogrametria.py
+@@ -244,11 +244,36 @@
+     return X[:3] / X[3] if abs(X[3]) > 1e-12 else None
+ 
+ 
++class FalhaCaptura(ValueError):
++    """Falha de captura, com código estável e contadores observados (sem alterar a decisão)."""
++    def __init__(self, codigo, mensagem, diagnostico):
++        super().__init__(mensagem)
++        self.codigo = codigo
++        self.diagnostico = dict(diagnostico)
++
++
++def _falha_semente(diag):
++    tentadas = diag["pares_tentados"]
++    if tentadas and diag["homografia"] == tentadas:
++        return FalhaCaptura("planaridade_dominante",
++                            "Os pares iniciais avaliados são predominantemente planares (homografia alta). "
++                            "Fotografe também um canto e outra face, deslocando a câmera ao redor do objeto "
++                            "com sobreposição entre as fotos; repetir a mesma fachada pode não ajudar.",
++                            diag)
++    return FalhaCaptura("geometria_inicial_insuficiente",
++                        "Não consegui iniciar uma reconstrução com suporte geométrico suficiente "
++                        "(pares planares: %d; matriz essencial inválida: %d; pose insuficiente: %d; "
++                        "poucas trilhas trianguladas: %d). Fotografe de posições diferentes, com sobreposição "
++                        "e detalhes nítidos visíveis em várias imagens." %
++                        (diag["homografia"], diag["essencial"], diag["pose"], diag["trilhas"]), diag)
++
++
+ class Cena:
+     def __init__(self, fotos, trilhas_, focos, foco_livre=False):
+         self.fotos, self.trilhas, self.focos = fotos, trilhas_, focos      # focos: {grupo: f em px}
+         self.foco_livre = foco_livre    # False = foco fica no chute inicial (soltar deixa o foco escorregar e a escala sai errada)
+         self.X = {}                                                         # trilha -> ponto 3D
++        self.diagnostico_semente = None
+ 
+     def K(self, i):
+         return _K(self.focos[self.fotos[i].grupo], self.fotos[i])
+@@ -296,17 +321,24 @@
+     def iniciar(self, casamentos):
+         """Melhor par para começar: muitos pontos casados e pouca 'homografia' (= base boa entre as câmeras)."""
+         ordem = sorted(casamentos.items(), key=lambda kv: -len(kv[1]["pares"]) * (1.2 - min(1.0, kv[1]["razao_h"])))
++        diag = dict(pares_disponiveis=len(ordem), pares_tentados=0, homografia=0,
++                    essencial=0, pose=0, trilhas=0, sementes_aceitas=0)
++        self.diagnostico_semente = diag
+         for (i, j), r in ordem[:12]:
++            diag["pares_tentados"] += 1
+             if r["razao_h"] > 0.92:
++                diag["homografia"] += 1
+                 continue
+             Ki, Kj = self.K(i), self.K(j)
+             pi = cv2.undistortPoints(self.fotos[i].kp[r["pares"][:, 0]].reshape(-1, 1, 2), Ki, None).reshape(-1, 2)
+             pj = cv2.undistortPoints(self.fotos[j].kp[r["pares"][:, 1]].reshape(-1, 1, 2), Kj, None).reshape(-1, 2)
+             E, ok = cv2.findEssentialMat(pi, pj, np.eye(3), cv2.RANSAC, 0.999, 1.5 / Ki[0, 0])
+             if E is None or E.shape != (3, 3):
++                diag["essencial"] += 1
+                 continue
+             n, R, t, okp = cv2.recoverPose(E, pi, pj, np.eye(3), mask=ok)
+             if n < MIN_INLIERS_PAR:
++                diag["pose"] += 1
+                 continue
+             fi, fj = self.fotos[i], self.fotos[j]
+             fi.R, fi.t = np.eye(3), np.zeros(3)
+@@ -314,7 +346,9 @@
+             self.X = {}
+             novas = self.triangular_trilhas(angulo_min=2.0)
+             if novas >= 30:
++                diag["sementes_aceitas"] += 1
+                 return i, j, novas
++            diag["trilhas"] += 1
+             fi.R = fi.t = fj.R = fj.t = None
+         return None
+ 
+@@ -441,7 +475,10 @@
+     cas = casar_todos(fotos, log)
+     log("pares de fotos que casaram: %d" % len(cas))
+     if not cas:
+-        raise ValueError("nenhum par de fotos casou: o objeto tem pouca textura (liso ou brilhante) ou as fotos são muito diferentes")
++        raise FalhaCaptura("sem_pares",
++                           "Nenhum par de fotos casou. Confira nitidez, detalhes visíveis e sobreposição entre imagens; "
++                           "objetos lisos ou reflexos também podem dificultar a correspondência.",
++                           dict(pares_disponiveis=0, pares_tentados=0))
+     trs = trilhas(fotos, cas)
+     focos = {}
+     for f in fotos:
+@@ -449,7 +486,7 @@
+     cena = Cena(fotos, trs, focos, foco_livre)
+     ini = cena.iniciar(cas)
+     if ini is None:
+-        raise ValueError("não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)")
++        raise _falha_semente(cena.diagnostico_semente)
+     log("começo: fotos %s e %s, %d pontos 3D" % (fotos[ini[0]].nome, fotos[ini[1]].nome, ini[2]))
+     cena.ajuste_de_feixes(voltas=30)
+     while True:
+@@ -473,6 +510,7 @@
+     rel = dict(fotos=len(fotos), fotos_com_camera=len(regs), fora=[f.nome for f in fotos if not f.registrada],
+                pares_casados=len(cas), trilhas=len(trs), pontos_3d=len(cena.X), ajuste=aj2 or aj,
+                focos_px={g: round(v, 1) for g, v in cena.focos.items()}, segundos=round(time.time() - t0, 1))
++    rel["diagnostico_semente"] = dict(cena.diagnostico_semente)
+     if estat_cache is not None:
+         rel['cache_sift'] = estat_cache
+     return cena, rel

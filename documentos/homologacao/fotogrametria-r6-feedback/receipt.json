@@ -1,0 +1,129 @@
+{
+  "versions": {
+    "cv2": "5.1.0",
+    "np": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "source_pins": {
+    "scan3d/fotogrametria.py": "f4ce9da89f3a45c68d6f11425973360f7f50272e",
+    "scan3d/contorno.py": "3a6c2b5e1d403d6f1048a889f747acc7cf81fcc7",
+    "scan3d/modelagem.py": "2bf39683dce27fcdff7a9b1e79eb9e2beaecb10c",
+    "qualidade/checkpoints.py": "7564aeda69ca5c620e8c8497295c4f2e427add8e"
+  },
+  "criteria_sha": "905c7c8ed53e071f6d8c18add19e0c356d9d7a55fe64b1404251c4265d7a5313",
+  "candidate_sha": "f9a5755b0c448b0543c303a2113ee134eb5389d4a668a6424dff14d7c199f8b8",
+  "checks": {
+    "four_source_pins": true,
+    "blank_both_refuse": true,
+    "blank_code": true,
+    "blank_hint": true,
+    "planar_both_refuse": true,
+    "planar_count": true,
+    "planar_specific_code": true,
+    "planar_hint": true,
+    "nonplanar_both_accept": true,
+    "positive_identical_pose_points": true,
+    "positive_count": true,
+    "no_tracks_both_refuse": true,
+    "tracks_count": true,
+    "mixed_not_planar_only": true,
+    "controlled_both_refuse": true,
+    "controlled_count": true,
+    "exception_compatible": true
+  },
+  "passed": 17,
+  "total": 17,
+  "results": {
+    "blank": {
+      "baseline": {
+        "kind": "ValueError",
+        "message": "nenhum par de fotos casou: o objeto tem pouca textura (liso ou brilhante) ou as fotos são muito diferentes",
+        "code": null,
+        "diagnostic": null
+      },
+      "candidate": {
+        "kind": "FalhaCaptura",
+        "message": "Nenhum par de fotos casou. Confira nitidez, detalhes visíveis e sobreposição entre imagens; objetos lisos ou reflexos também podem dificultar a correspondência.",
+        "code": "sem_pares",
+        "diagnostic": {
+          "pares_disponiveis": 0,
+          "pares_tentados": 0
+        }
+      }
+    },
+    "planar": {
+      "baseline": {
+        "kind": "ValueError",
+        "message": "não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)",
+        "code": null,
+        "diagnostic": null
+      },
+      "candidate": {
+        "kind": "FalhaCaptura",
+        "message": "Os pares iniciais avaliados são predominantemente planares (homografia alta). Fotografe também um canto e outra face, deslocando a câmera ao redor do objeto com sobreposição entre as fotos; repetir a mesma fachada pode não ajudar.",
+        "code": "planaridade_dominante",
+        "diagnostic": {
+          "pares_disponiveis": 10,
+          "pares_tentados": 10,
+          "homografia": 10,
+          "essencial": 0,
+          "pose": 0,
+          "trilhas": 0,
+          "sementes_aceitas": 0
+        }
+      }
+    },
+    "nonplanar": {
+      "pairs": 13,
+      "tracks": 320,
+      "baseline_seed": [
+        3,
+        4,
+        120
+      ],
+      "candidate_seed": [
+        3,
+        4,
+        120
+      ],
+      "diagnostic": {
+        "pares_disponiveis": 13,
+        "pares_tentados": 1,
+        "homografia": 0,
+        "essencial": 0,
+        "pose": 0,
+        "trilhas": 0,
+        "sementes_aceitas": 1
+      },
+      "exact_pose_and_points": true
+    },
+    "no_tracks": {
+      "baseline_seed": null,
+      "candidate_seed": null,
+      "diagnostic": {
+        "pares_disponiveis": 13,
+        "pares_tentados": 12,
+        "homografia": 0,
+        "essencial": 0,
+        "pose": 0,
+        "trilhas": 12,
+        "sementes_aceitas": 0
+      },
+      "code": "geometria_inicial_insuficiente",
+      "message": "Não consegui iniciar uma reconstrução com suporte geométrico suficiente (pares planares: 0; matriz essencial inválida: 0; pose insuficiente: 0; poucas trilhas trianguladas: 12). Fotografe de posições diferentes, com sobreposição e detalhes nítidos visíveis em várias imagens."
+    },
+    "controlled_inconsistent": {
+      "baseline_seed": null,
+      "candidate_seed": null,
+      "diagnostic": {
+        "pares_disponiveis": 1,
+        "pares_tentados": 1,
+        "homografia": 0,
+        "essencial": 0,
+        "pose": 1,
+        "trilhas": 0,
+        "sementes_aceitas": 0
+      }
+    }
+  }
+}
