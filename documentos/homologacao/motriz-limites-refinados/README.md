@@ -1,0 +1,8 @@
+# SCAN3D — refinamento experimental de limites mínimos virtuais (25/12/2026)
+Base af67854532e53ee12b3ee16c688f7623bb0f7225 preservada byte a byte. API opt-in separada: scan3d.limites_refinados.limites_refinados. Usa o conjunto superior e os voxels forçados do módulo existente, transforma raios não cobertos em bitsets, enumera combinações em ordem cardinal crescente até encontrar cobertura. O menor tamanho viável é mínimo exato no modelo finito; a solução de ocupação não é emitida. Até 18 indeterminados; problemas maiores retornam limites conservadores anteriores, sem forçar forma invisível. Não muda UI/default/CLI existentes.
+
+**R1 REPROVADO** pelo gate de estreitamento: três famílias, 2.229 classes e 8.445 ocupações enumeradas (contando dois conjuntos de vistas sobre a família assimétrica); 2.229/2.229 mínimos/máximos exatos, mas 0 melhorias. Guardas de domínio grande, opt-in e incompatibilidade 3/3 aprovadas. Registro e critérios preservados.
+
+**R2 candidato experimental**: novo domínio 3×3×2, algoritmo R1 intacto. Oráculo enumerou 262.143 ocupações em 32.793 classes; amostra aleatória fixa de 600 classes, 600/600 mínimos/máximos exatos e classificação preservada, 12/600 limites mínimos mais estreitos em um voxel. Soma das larguras 706 para 694, redução de 1,70%, 2.315 combinações avaliadas. Sem reotimizar R1. Ganho pequeno, não extrapolar.
+
+Reproduzir com Python + NumPy: python -B documentos/homologacao/motriz-limites-refinados/benchmark.py e benchmark_r2.py. Cloud sem OpenCV; teste usa namespace isolado para carregar os dois módulos geométricos reais, sem simular algoritmo. Não testada inicialização completa, UI, câmeras, fotos, escala métrica ou precisão física. Não instala nem promove. EDIFICA não foi iniciado.
