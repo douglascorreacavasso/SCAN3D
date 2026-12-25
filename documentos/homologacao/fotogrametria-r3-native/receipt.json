@@ -1,0 +1,112 @@
+{
+  "source_commit": "198ff37ce1dbb61be6d3e388688fcc5c551c5ac1",
+  "source_pins": {
+    "scan3d/fotogrametria.py": "f4ce9da89f3a45c68d6f11425973360f7f50272e",
+    "scan3d/contorno.py": "3a6c2b5e1d403d6f1048a889f747acc7cf81fcc7",
+    "scan3d/modelagem.py": "2bf39683dce27fcdff7a9b1e79eb9e2beaecb10c",
+    "qualidade/checkpoints.py": "7564aeda69ca5c620e8c8497295c4f2e427add8e"
+  },
+  "criteria_sha": "e9815bb3a1d6b5a89b429442ed4e4f23f720c49fd43c0c6a1e544327aef927e5",
+  "benchmark_sha": "92167d1cc2a7ef1ee8d5b0ace12d6fe90ec14af30f07b26e3c6466b914db1f68",
+  "versions": {
+    "opencv": "5.1.0",
+    "scipy": "1.17.0",
+    "numpy": "2.3.5",
+    "skimage": "0.26.0",
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]"
+  },
+  "calibrated": [
+    {
+      "dimensions_sorted_mm": [
+        60.67150115966797,
+        64.03556823730469,
+        106.61528015136719
+      ],
+      "truth_sorted_mm": [
+        48.0,
+        64.0,
+        96.0
+      ],
+      "max_dimension_error_pct": 26.398960749308277,
+      "volume_mm3": 340562.06956296467,
+      "truth_volume_mm3": 294912.0,
+      "volume_error_pct": 15.479217381105093,
+      "closed": true,
+      "finite": true,
+      "vertices": 11436,
+      "faces": 22868,
+      "triangulated": 400,
+      "eligible": 400,
+      "coverage": 1.0,
+      "median_error_mm": 2.869419632485344e-06,
+      "p95_error_mm": 4.723499816647781e-06,
+      "n_views": 8,
+      "step_mm": 1.684,
+      "gates": {
+        "triangulation_coverage": true,
+        "triangulation_median": true,
+        "triangulation_p95": true,
+        "dimensions": false,
+        "volume": true,
+        "closed_finite": true
+      }
+    },
+    {
+      "dimensions_sorted_mm": [
+        63.83855056762695,
+        79.27537536621094,
+        103.04456329345703
+      ],
+      "truth_sorted_mm": [
+        57.0,
+        74.0,
+        103.0
+      ],
+      "max_dimension_error_pct": 11.997457136187627,
+      "volume_mm3": 429756.70673957403,
+      "truth_volume_mm3": 434454.0,
+      "volume_error_pct": 1.0811946167893383,
+      "closed": true,
+      "finite": true,
+      "vertices": 15050,
+      "faces": 30096,
+      "triangulated": 400,
+      "eligible": 400,
+      "coverage": 1.0,
+      "median_error_mm": 3.202532893675124e-06,
+      "p95_error_mm": 5.684734104965608e-06,
+      "n_views": 8,
+      "step_mm": 1.585,
+      "gates": {
+        "triangulation_coverage": true,
+        "triangulation_median": true,
+        "triangulation_p95": true,
+        "dimensions": false,
+        "volume": true,
+        "closed_finite": true
+      }
+    }
+  ],
+  "auto": {
+    "exception": "ValueError",
+    "reason": "só 2 foto(s) ganharam câmera; preciso de 3 ou mais de ângulos diferentes",
+    "log": [
+      "8 imagens recortadas; achando a câmera de cada uma",
+      "pontos marcantes: 655 por foto (mediana)",
+      "pares de fotos que casaram: 11",
+      "começo: fotos vista5 e vista6, 32 pontos 3D"
+    ],
+    "gates": {
+      "native_pipeline_completed": false
+    }
+  },
+  "negative": {
+    "reason": "não achei um par de fotos com ângulos diferentes o bastante para começar (fotos muito parecidas?)",
+    "gates": {
+      "identical_view_rejected": true,
+      "no_mesh_export": true
+    }
+  },
+  "total_gates": 15,
+  "gates_passed": 12
+}
