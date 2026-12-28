@@ -11,3 +11,5 @@ Para desenvolvimento, após preparar o ambiente Python com as dependências, exe
 ## English
 
 SCAN3D is a local photo/video scanning, mesh reconstruction and editing application. Recovery in progress; not a certified release. Original core source files are preserved in `scan3d/`; the recovered server, interface, tools and tests are now in the same repository. Run `python iniciar_scan3d.py --check` after installing development dependencies. Native installers and runtime validation are pending.
+
+- [Laboratorio candidato CAIN R24 de malhas exclusivamente sinteticas](documentos/CAIN-MESH-LAB.md)

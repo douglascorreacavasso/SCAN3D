@@ -19,3 +19,9 @@
 *.docx binary
 *.xlsx binary
 # --- fim do bloco ---
+
+scan3d/cain_repair/planner.cjs -text
+scan3d/cain_repair/grafo.cjs -text
+scan3d/cain_repair/core.js -text
+scan3d/cain_repair/laboratory.js -text
+scan3d/cain_repair/receiver-neural.cjs -text

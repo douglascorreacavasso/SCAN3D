@@ -1,0 +1,177 @@
+{
+  "scope": "Synthetic convex geometry only; no external data or fabrication.",
+  "cases": 12,
+  "native_preserved": 2,
+  "fallback_verified": 8,
+  "abstained_missing": 2,
+  "rows": [
+    {
+      "shape": "cube",
+      "seed": 9271,
+      "mask": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "cube",
+      "seed": 66113,
+      "mask": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "cube",
+      "seed": 54077,
+      "mask": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "cube",
+      "seed": 108103,
+      "mask": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "cube",
+      "seed": 70411,
+      "mask": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing": false,
+      "status": "native_preserved",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "cube",
+      "seed": 17251,
+      "mask": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "missing": true,
+      "status": "abstained_missing_evidence",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "octahedron",
+      "seed": 9271,
+      "mask": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "octahedron",
+      "seed": 66113,
+      "mask": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "octahedron",
+      "seed": 54077,
+      "mask": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "octahedron",
+      "seed": 108103,
+      "mask": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "missing": false,
+      "status": "verified",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "octahedron",
+      "seed": 70411,
+      "mask": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing": false,
+      "status": "native_preserved",
+      "samples": 0,
+      "neural": "cold_start"
+    },
+    {
+      "shape": "octahedron",
+      "seed": 17251,
+      "mask": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "missing": true,
+      "status": "abstained_missing_evidence",
+      "samples": 0,
+      "neural": "cold_start"
+    }
+  ]
+}
